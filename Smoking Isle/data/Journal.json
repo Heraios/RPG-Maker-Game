@@ -263,6 +263,15 @@
    "taught": "A road. People walk on it to go places.",
    "wrong": "Rude."
   },
+  "smoke": {
+   "where": "Above the town, from the lookout rock.",
+   "taught": "Smoke! Fires. Cooking. People!",
+   "wrong": "Smock."
+  },
+  "home": {
+   "where": "The first terraces: the first sight of Zonfahare.",
+   "taught": "That's where people live. Lots of them. That's home."
+  },
   "plant": {
    "where": "The first wart fern \\N[4] picked.",
    "taught": "That's a plant! It grows out of the ground, and it doesn't go anywhere.",
