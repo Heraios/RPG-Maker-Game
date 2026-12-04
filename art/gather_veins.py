@@ -1,6 +1,6 @@
 # Run from the repository root:  python3 art/gather_veins.py
 # Draws two character sheets of gathering spots that sit ON WALL TILES (cliff faces, tube walls): blocky clusters of
-# mineral set into the rock, in the angular style of game ore blocks, on a transparent background so the wall shows.
+# mineral set into the rock (three chunks per spot), in the angular style of game ore blocks, on a transparent background so the wall shows.
 #   img/characters/!Veins_Stone_<set>.png   stone for knapping
 #   img/characters/!Veins_Ore_<set>.png     ore and other wall finds
 # with one set per tileset (Exterior, Interior, Lava = Lava Country, Tubes = Lava Tubes): the rock around the ore is
@@ -48,15 +48,13 @@ BLOBS = [   # chunky ore blobs, 4-6 pixels
     [(0, 0), (1, 0), (1, 1), (2, 1), (1, 2), (2, 2)],
     [(1, 0), (2, 0), (0, 1), (1, 1), (2, 1)],
 ]
+TRIS = [[(3, 3), (10, 5), (5, 10)], [(9, 2), (3, 7), (10, 10)], [(4, 2), (10, 7), (4, 10)], [(2, 5), (9, 3), (8, 10)]]
 def clusters(name):
-    """The spot's ore clusters: chunky blobs spread over the tile (fixed per spot)."""
+    """The spot's three ore chunks, in a loose triangle (layout and shapes fixed per spot, kept off the tile's edge)."""
     r = random.Random(SEED[name]); out = []
-    cells = [(2, 2), (9, 1), (6, 6), (12, 6), (2, 10), (8, 11), (12, 12)]
-    r.shuffle(cells)
-    for k, (cx, cy) in enumerate(cells[:6]):
+    for k, (cx, cy) in enumerate(r.choice(TRIS)):
         blob = r.choice(BLOBS)
-        px = {(cx + x, cy + y) for (x, y) in blob if 1 <= cx + x <= N - 2 and 1 <= cy + y <= N - 2}
-        out.append((px, k % len(PAL[name])))
+        out.append(({(cx + x, cy + y) for (x, y) in blob}, k % len(PAL[name])))
     return out
 
 def put(im, x, y, c):
@@ -89,18 +87,16 @@ def socket(im, x, y, w, h):                             # an empty hole where a 
 def frame(name, state, glint):
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     cl = clusters(name)
-    if state == 'worked':
-        for (px, _) in cl[:5]:
-            x = min(p[0] for p in px); y = min(p[1] for p in px)
-            socket(im, x, y, 3, 2)
+    if state == 'worked':                               # three empty sockets where the chunks came out
+        for (px, _) in cl:
+            socket(im, min(p[0] for p in px), min(p[1] for p in px), 3, 2)
         return im
-    keep = cl if state == 'full' else cl[::2]
+    keep = cl if state == 'full' else cl[:2]
     for (px, pal) in keep: draw_cluster(im, px, PAL[name][pal], name in BRIGHT_RIM)
-    if state == 'chipped':                              # pale fresh scars and a socket where chunks came out
-        for (px, _) in cl[1::2][:2]:
-            x = min(p[0] for p in px); y = min(p[1] for p in px)
-            socket(im, x, y, 2, 1)
-            put(im, x + 2, y, (214, 206, 198, 230))
+    if state == 'chipped':                              # the third chunk taken: a socket and a pale fresh scar
+        px = cl[2][0]; x = min(p[0] for p in px); y = min(p[1] for p in px)
+        socket(im, x, y, 2, 1)
+        put(im, x + 2, y, (214, 206, 198, 230))
     if glint:
         px = sorted(cl[0 if glint == 1 else 1][0]); x, y = px[0]
         put(im, x, y, (255, 255, 255, 255))
