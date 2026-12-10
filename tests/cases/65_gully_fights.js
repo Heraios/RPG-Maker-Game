@@ -90,7 +90,7 @@ module.exports = {
                      spots: spots.join(','), unknown: spots.filter(s => !G.TABLE[s]).join(','),
                      lasaCan: spots.filter(s => s !== 'Obsidian').every(s => { const e = G.TABLE[s]; return e.who !== 'adult' && !e.tool; }) };
         });
-        t.ok(r.goat && r.goatDone === 2, 'Ladder teaches "goat"; then "...goat. Staring."');
+        t.ok(r.goat && r.goatDone === 4, 'Ladder teaches "goat", then follows (his map sprite goes)');
         t.eq(r.unknown, '', 'every gathering spot is a real species: ' + r.spots);
         t.ok(r.lasaCan, 'the plants (and scoria) Lasa can pick by hand in Act 1; the obsidian vein waits for the Knapping Kit');
     },

@@ -145,6 +145,7 @@ See also **[lore.md](lore.md)** for the gods, spirits and history of the island.
 | 12 | Patience | Pseudo party member | With Sib | — |
 | 13 | Aday | Mechanist: items, gadgets, repairs | Required: Act 4, to build the drill for the deep tubes | — |
 | 14 | Kathrout | Pure mage (learned from books) | Optional: Act 4, after she finds her book in an officer's tent | If she's sent home to Keftiu |
+| 15 | Ladder | Pseudo party member (bribed, not ordered) | After the goat lesson (Act 1) | Act 3: stays home |
 
 ### Yoon — The Protagonist
 The ghost of a murdered child who has lost all memories from before death. Or possibly a demon
@@ -354,6 +355,31 @@ Pada and Yoon's dog, a pointer-type breed.
 - Finds the buried murder weapon early in the game. The player uses it as a staff without knowing
   what it is.
 - **Core role:** emotional anchor. The dog who waited, and the dog who doesn't care what you are.
+
+### Ladder — The Goat
+The family goat (lore.md), named because he climbs ladders. Somehow. **An AI ally in Acts 1 and 2**, like Patience
+(actor 15, class Goat, `SI_PseudoMember.js`), but **he doesn't take orders**.
+
+- **When:** he joins after the goat lesson at the sky-hole (map 1): he can't see the Ghost, he follows anyway, at a
+  goat's distance. If he was missed, he joins in Act 2 when the children find him at the gully. **Act 3: he stays
+  home on the eyot** (the event that starts Act 3 removes him: Change Party Member, actor 15).
+- **On his own:** **Headbutt** (Crush; pushes its next turn back), **Chew** (a little damage, and he eats its Attack
+  and Defence boosts), **Climb** (Up High for 3 turns: flying, 75% evasion against melee; his next Headbutt comes
+  down twice as hard, and brings him down). **Chew Free** first, whenever a friend is netted (Entangled).
+- **Bribes, not orders:** **"Here, Goat!"** (Talk, half a turn): anyone with hands offers him the cheapest food in
+  the bag (a meal, or a food or herb material); on his next turn he Headbutts the enemy you picked, or chews a
+  netted friend free. No food, no bribe. **The Ghost can't** (no hands; in Act 1 only Lasa can). Patience's orders
+  and "Heel, Girl!" don't reach him, and bribes don't reach her.
+- **Eats anything:** no taboos; he takes any meal.
+- **To do:** goat art (a sheep stands in: Ch_Animal3 / Fa_Animal3, index 3); gear (a Bell and a Harness?); the
+  overworld helper (chews through vines and brambles, climbs to high gathering spots).
+
+### Guests — the soldiers
+Story-bound AI allies (Pseudo Members, like Patience): they join for one stretch of the story and leave at its
+end, set up by events (Change Party Member). Stubs: actors and classes 16-23 (Spearwife, Birdman, Cave Boy,
+Stoneman, Captain, Officer, Boar Man, River Spirit). Each gets a small kit of two or three moves (`<AI Skills>`), no
+gear, and at most **one order, given only by their own leader** (e.g. Dama's "Form Up!" for the spearwives). With
+Patience and Ladder, the ally strip holds four: at most two guests at a time.
 
 ### Juda — The Traitor
 The village priest, deeply respected by the Islanders, very knowledgeable and wise. Sib's master.

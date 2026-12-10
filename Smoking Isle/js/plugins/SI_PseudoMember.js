@@ -44,6 +44,20 @@
  *   Commands cost half a turn (Turn Cost 50) unless the skill names its own
  *   <Turn Cost>.
  *
+ * Bribes (Ladder the goat, who won't take orders):
+ *   Actor note:  <Takes Bribes>       ignores orders and commands; only
+ *                                     bribes reach them.
+ *   Actor note:  <Party Skills: 235>  while they're in the party, every
+ *                                     regular member has these skills too
+ *                                     (except actors with <No Hands>: the
+ *                                     Ghost can't hold out a treat).
+ *   Skill note:  <Bribe>              with <Pseudo Order: ...>: an order to
+ *                                     the bribe-takers only, paid with one
+ *                                     food from the bag (the cheapest: a
+ *                                     <Meal>, or a food or herb material).
+ *                                     Unusable with nothing to offer.
+ *   Skill note:  <Not While: Up High> unusable while the user has that state.
+ *
  * In battle they:
  * - act on their own turns (they appear in the Turn Order),
  * - can be targeted by enemies, and by healing and revival,
@@ -125,10 +139,46 @@ SmokingIsle.PseudoMember = SmokingIsle.PseudoMember || {};
         return m ? Number(m[1]) : 0;
     };
 
-    $.commandTargets = function() {
+    $.takesBribes = function(actor) { return /<Takes Bribes>/i.test(actor.actor().note || ''); };
+    $.isBribe = function(item) { return !!item && /<Bribe>/i.test(item.note || ''); };
+
+    // Who a command or order reaches: bribes go to the bribe-takers, everything else to the rest.
+    $.commandTargets = function(item) {
+        var bribe = $.isBribe(item);
         return $gameParty.pseudoBattleMembers().filter(function(a) {
-            return a.isAlive();
+            return a.isAlive() && $.takesBribes(a) === bribe;
         });
+    };
+
+    // A treat: the cheapest food in the bag (a <Meal>, or a food or herb material).
+    $.isTreat = function(item) {
+        return DataManager.isItem(item) && item.itypeId === 1 && /<Meal>|\((food|herb)\b/i.test(item.note || '');
+    };
+    $.treat = function() {
+        return $gameParty.items().filter($.isTreat).sort(function(a, b) { return a.price - b.price || a.id - b.id; })[0] || null;
+    };
+
+    // Skills a pseudo member lends the party (<Party Skills: 235>).
+    $.partySkills = function() {
+        var out = [];
+        if (!$gameParty) return out;
+        $gameParty.allMembers().forEach(function(a) {
+            var m = a.isPseudoMember() && /<Party Skills:\s*([^>]+)>/i.exec(a.actor().note || '');
+            if (m) m[1].split(',').forEach(function(id) {
+                var skill = $dataSkills[Number(id)];
+                if (skill && out.indexOf(skill) < 0) out.push(skill);
+            });
+        });
+        return out;
+    };
+    $.hasHands = function(actor) { return !/<No Hands>/i.test(actor.actor().note || ''); };
+
+    var _Game_Actor_skills = Game_Actor.prototype.skills;
+    Game_Actor.prototype.skills = function() {
+        var list = _Game_Actor_skills.call(this);
+        if (this.isPseudoMember() || !$.hasHands(this)) return list;
+        $.partySkills().forEach(function(skill) { if (list.indexOf(skill) < 0) list.push(skill); });
+        return list;
     };
 
     // Commands to an ally cost half a turn unless the skill says otherwise.
@@ -149,8 +199,11 @@ SmokingIsle.PseudoMember = SmokingIsle.PseudoMember || {};
     var _Game_BattlerBase_meetsSkillConditions = Game_BattlerBase.prototype.meetsSkillConditions;
     Game_BattlerBase.prototype.meetsSkillConditions = function(skill) {
         if (!_Game_BattlerBase_meetsSkillConditions.call(this, skill)) return false;
+        var nw = /<Not While:\s*([^>]+)>/i.exec(skill.note || '');
+        if (nw && $.hasState(this, nw[1].split(',').map(function(w) { return w.trim(); }))) return false;
+        if ($.isBribe(skill) && !$.treat()) return false;
         var command = $.commandState(skill) || /<Pseudo Order:/i.test(skill.note || '');
-        return !command || $.commandTargets().length > 0;
+        return !command || $.commandTargets(skill).length > 0;
     };
 
     var _Game_Action_apply = Game_Action.prototype.apply;
@@ -284,7 +337,16 @@ SmokingIsle.PseudoMember = SmokingIsle.PseudoMember || {};
         var m = this.item() && /<Pseudo Order:\s*([^>]+)>/i.exec(this.item().note || '');
         if (!m) return;
         var enemyIndex = target.isEnemy() ? target.index() : -1;
-        $.commandTargets().forEach(function(member) {
+        var members = $.commandTargets(this.item());
+        if ($.isBribe(this.item())) {
+            var treat = $.treat();
+            if (!treat || !members.length) return;
+            $gameParty.loseItem(treat, 1);
+            target._siCommandMessages = (target._siCommandMessages || []).concat(members.map(function(a) {
+                return a.name() + ' takes the ' + treat.name + '.';
+            }));
+        }
+        members.forEach(function(member) {
             member._siOrder = { text: m[1], enemyIndex: enemyIndex };
         });
         target.result().success = true;
