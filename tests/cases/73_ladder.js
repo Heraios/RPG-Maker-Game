@@ -43,6 +43,13 @@ module.exports = {
             lad.removeState(ST('Up High')); const low = hb.makeDamageValue(enemy, false); Math.random = rnd;
             out.ratio = Math.round(high / low * 10) / 10;
             lad.addState(ST('Up High')); enemy.setHp(enemy.mhp); hb.apply(enemy); out.down = !lad.isStateAffected(ST('Up High'));
+            // he shares Patience's gear: the same four slots, the same items
+            const AR = n => $dataArmors.find(a => a && a.name === n);
+            out.slots = lad.equipSlots().map((e, i) => lad.equipSlotName(i)).join(',');
+            $gameParty.gainItem(AR('Silver Bell'), 1); $gameParty.gainItem(AR('Hide Booties'), 1);
+            lad.changeEquip(lad.slotOfType(19), AR('Silver Bell')); lad.changeEquip(lad.slotOfType(18), AR('Hide Booties'));
+            out.worn = lad.equips().filter(Boolean).map(e => e.name).join(',');
+            out.canWear = lad.canEquip(AR('Medicine Pack')) && !sib.canEquip(AR('Silver Bell'));
             // he never counts toward defeat
             [ghost, lasa, sib].forEach(a => a.addState(a.deathStateId())); out.lost = $gameParty.isAllDead();
             return out;
@@ -62,6 +69,9 @@ module.exports = {
         t.ok(r.ratio >= 1.7 && r.ratio <= 2.2, 'Headbutt from up high: about twice as hard (' + r.ratio + 'x, after defence)');
         t.ok(r.down, '...and it brings him down');
         t.ok(r.lost, "he doesn't keep the battle going on his own");
+        t.eq(r.slots, 'Collar,Pack,Booties,Bell', "Patience's four slots");
+        t.eq(r.worn, 'Hide Booties,Silver Bell', 'he wears her gear');
+        t.ok(r.canWear, 'animal gear: Patience and Ladder only');
     },
 
     'map 1: after the goat lesson, Ladder follows': async (h, t) => {

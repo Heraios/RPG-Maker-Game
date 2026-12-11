@@ -371,7 +371,9 @@ The family goat (lore.md), named because he climbs ladders. Somehow. **An AI all
   netted friend free. No food, no bribe. **The Ghost can't** (no hands; in Act 1 only Lasa can). Patience's orders
   and "Heel, Girl!" don't reach him, and bribes don't reach her.
 - **Eats anything:** no taboos; he takes any meal.
-- **To do:** goat art (a sheep stands in: Ch_Animal3 / Fa_Animal3, index 3); gear (a Bell and a Harness?); the
+- **Gear: he shares Patience's** (Animal Gear: Collar, Pack, Booties and Bell, the same items; each piece is worn
+  by one of them at a time, so two Bells or two Packs means finding or making a second).
+- **To do:** goat art (a sheep stands in: Ch_Animal3 / Fa_Animal3, index 3); the
   overworld helper (chews through vines and brambles, climbs to high gathering spots).
 
 ### Guests — the soldiers
@@ -1145,8 +1147,8 @@ skirts), **Greaves** (leg armor), **Feet** (shoes, boots), **Melee**, **Ranged**
 **Battery** (Islanders only: the Voltaic Pile), then **Codex** (anyone who can read) and **tattoo slots**
 on the body (Islanders: Lower L/R Arm, Upper L/R Arm, and a priest's Face).
 - A slot only offers what the class may equip. `<Equip Slots: ...>` gives a character a custom list:
-  the **Ghost has none**; **Patience** has **Collar, Pack, Booties and Bell** (dog gear is its own armor
-  type, so only she wears it; she starts with a Woven Collar). `<Extra Slots: 20>` adds slots to the usual
+  the **Ghost has none**; **Patience** and **Ladder** have **Collar, Pack, Booties and Bell** (animal gear is its own armor
+  type, so only they wear it; she starts with a Woven Collar). `<Extra Slots: 20>` adds slots to the usual
   list: the Islanders' **Battery** slot.
 - **Off hand:** shields, or a **knife** (only knives). An off-hand knife gives **no stats**, only its moves
   plus the move `offhand`, for skills that need an off-hand weapon (`<Requires Move: offhand>`); those
