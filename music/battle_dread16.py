@@ -71,7 +71,30 @@
 #   herds' bells; timpani building   25-32 everything: Falmi's theme as the alpine forest plays it, broad on brass
 #   and high strings, the call at the end
 #   The talk: Yoon asks up the bright Lydian scale; the answer comes low, on the wind's E flat.
-# Usage: python3 battle_dread16.py country tubes marsh grass laurel highlands   (TALK=1 and/or FIERCE=1 for the other versions)
+#
+# The shore (Beach is G at 84; this is at 168): Battle_Shore
+#   the oars: the bass rocking between octaves in eighths, swelling through each bar like a wave and breaking on the
+#       downbeat, G minor (the beach's G, darkened); low strings surging with it; the crew stamping and clapping on two
+#       and four; a wave crashing every other bar
+#   the conch call: Dama's conch call in G minor (G D G A B-flat), on cold brass
+#   jingle: a wave crashing, a hit; the oars alone; the conch call
+#   1-8 the oars and the drums, the conch call   9-16 Mansehare's rowing song (the Island tune in the minor) chanted
+#   by the crew, answered on brass   17-24 thinner: the kick and the claps, the waves bigger, the waves' tune (from
+#   Beach) low on strings, building back   25-32 everything: the waves' tune high on brass and strings, the crew
+#   under it, the conch call stacked in octaves
+#   The talk: Yoon asks up the waves' tune; the answer comes low, like the sea.
+#
+# The sea cliffs (Sea_Cliffs is G and E dorian at 84; this is at 168): Battle_Sea_Cliffs
+#   the drop: a two-bar pattern in E minor, accented 3-3-3-3-2-2, each group falling from the octave (dizzy, like
+#       looking down); the kick on its accents, the high toms falling with it; waves booming far below every other
+#       bar; gusts swelling into the downbeats
+#   the rope call: the rope teams' call, high (E F-sharp G B), on cold brass
+#   jingle: the Lady's falling gust slashed out, a gust swelling; the drop alone; the rope call
+#   1-8 the drop and the drums, the rope call   9-16 the Lady of the Wind's gust on the men's choir and low brass, the
+#   strings whipping round   17-24 the rope teams calling high on brass, answered from below by voices, the drums
+#   thinner, building back   25-32 everything: the Lady's high cold arc and her sigh on strings and brass
+#   The talk: Yoon asks up the wind's scale; the answer comes low, from the bottom of the cliff.
+# Usage: python3 battle_dread16.py country tubes marsh grass laurel highlands shore cliffs   (TALK=1 and/or FIERCE=1 for the other versions)
 import sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
@@ -550,6 +573,178 @@ def highlands():
     talk(S, B(1), b, HIGH_TALK + HIGH_TALK)
     finish(S, 'Battle_Highlands', t0, END, drive=4.6, gain=0.75, talk_gain=0.7, fierce_gain=1.1)
 
-ALL = dict(country=country, tubes=tubes, marsh=marsh, grass=grass, laurel=laurel, highlands=highlands)
+# ------------------------------------------------------------------ the shore
+SCALL = [(67, .5), (62, .5), (67, .75), (69, .25), (70, 2)]          # Dama's conch call in G minor: G D G A Bb
+gmin = lambda ph: [({71: 70, 76: 75, 83: 82, 64: 63}.get(m, m), d) for m, d in ph]
+SW1 = gmin([(74, 1), (76, .5), (74, .5), (71, 2), (67, 2), (None, 2)])  # the waves' tune (as in Beach), in the minor
+SW2 = gmin([(71, 1), (74, 1), (79, 2), (76, 1), (74, 1), (None, 2)])
+SW3 = gmin([(79, 1.5), (81, .5), (79, 1), (76, 1), (74, 2), (None, 2)])
+SW4 = gmin([(76, 1), (74, 1), (71, 1), (69, 1), (67, 2), (None, 2)])
+ROW1 = gmin([(67, 1), (69, .5), (71, .5), (74, 1), (74, 1), (76, 1), (74, 1), (74, 2)])   # the rowing song (Island tune)
+ROWA = gmin([(71, 1), (69, 1), (67, 1), (69, 1), (71, 1.5), (69, .5), (67, 2)])
+ROW2 = gmin([(74, 1), (76, 1), (79, 1), (76, 1), (74, 1), (71, 1), (69, 2)])
+ROWB = [(67, 1), (65, 1), (62, 1), (65, 1), (67, 1.5), (69, .5), (67, 2)]
+SHORE_TALK = [
+    ([(74, 1), (75, 1), (74, 1), (70, 5)], [(55, 2), (50, 2), (55, 4)]),                         # D Eb D Bb?   G D G
+    ([(70, 1), (74, 1), (79, 2), (75, 4)], [(51, 1), (50, 1), (46, 2), (50, 4)]),                # Bb D G Eb    Eb D Bb D
+    ([(79, 1), (81, 1), (79, 1), (75, 1), (74, 4)], [(55, 2), (53, 1), (51, 1), (50, 4)]),       # G A G Eb D   G F Eb D
+    ([(75, 1), (74, 1), (70, 1), (69, 1), (67, 4)], [(50, 2), (51, 2), (55, 4)]),                # Eb D Bb A G  D Eb G
+]
+
+def shore():
+    np.random.seed(2507)
+    b = 60 / 168; bar = 4 * b; INTRO = 2; BARS = 32
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    def oars(t, roots, vol=1.0):                                    # octaves rocking, swelling through the bar
+        e = b / 2; bv, sv = (0.75, 0.5) if TALK else (1.0, 1.0)
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for i in range(8):
+                m = r + (12 if i % 2 else 0) + (10 if i == 6 else 0) - (2 if i == 7 else 0)
+                sw = 0.55 + 0.45 * i / 7
+                S.add(at + i * e, pluckbass(m - 12, e * 0.85, vol=0.1 * vol * sw * bv))
+                S.add(at + i * e, stab(m, e * 0.6, vol=0.05 * vol * sw * sv), pan=(-0.25, 0.25)[i % 2])
+                if FIERCE: S.add(at + i * e, stab(m + 12, e * 0.5, vol=0.035 * vol * sw * sv), pan=(0.3, -0.3)[i % 2])
+            x = strings(r, bar * 0.98, vol=0.06 * vol * (0.6 if TALK else 1))        # the surge: low strings swelling
+            if isinstance(x, np.ndarray): x = x * np.linspace(0.2, 1, len(x)) ** 2
+            S.add(at, x, pan=-0.15)
+            if not TALK: S.add(at, brass(r - 12, b * 0.5, vol=0.09 * vol), pan=0.1)   # the downbeat: the wave breaking
+    def wave(t, vol=0.1):                                           # noise swelling into the next downbeat
+        n = int(2 * b * SR); x = np.random.uniform(-1, 1, n); x = x - np.convolve(x, np.ones(4) / 4, 'same')
+        S.add(t, x * np.linspace(0, 1, n) ** 3 * vol * (0.5 if TALK else 1), pan=0.25)
+    def crew(t, bars, vol=1.0, snare=True):                         # kick on one and three; stamps and claps on two and four
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(8): S.add(at + j * b / 2, drum('shaker', (0.09 if j % 2 else 0.05) * vol * (0.6 if TALK else 1)), pan=0.35)
+            if TALK:
+                S.add(at, drum('kick', 0.12 * vol)); S.add(at + 2 * b, drum('kick', 0.08 * vol)); continue
+            for j in ((0, 2, 2.5) if not FIERCE else (0, 0.5, 2, 2.5, 3.5)): S.add(at + j * b, drum('kick', 0.24 * vol))
+            for j in (1, 3):
+                S.add(at + j * b, drum('clap', 0.3 * vol), pan=-0.1)
+                if snare: S.add(at + j * b, drum('snare', 0.28 * vol), pan=0.12)
+            S.add(at, drum('taiko', (0.2 if FIERCE else 0.14) * vol), pan=-0.15)
+            if k % 2 == 1: wave(at + 2 * b)
+            if k % 8 == 7:
+                for i in range(8): S.add(at + 2 * b + i * b / 4, drum('tom', (0.16 + 0.02 * i) * vol), pan=(-0.3, 0.3)[i % 2])
+    # the jingle (two bars): a wave crashing, a hit; the oars alone; the conch call
+    if fight():
+        wave(0, 0.08); S.add(0, drum('taiko', 0.6)); S.add(0, timpani(43, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
+        for m in (43, 46, 55): S.add(0, brass(m, 1.4, vol=0.12), pan=-0.1)
+        for m in (55, 62): S.add(0, menchoir(m, 2.0, vol=0.07))
+        for j in range(16): S.add(bar + 2 * b + j * b / 8, drum('snare', 0.04 + 0.3 * (j / 15) ** 1.5), pan=0.12)
+    oars(bar, [55], 0.9)
+    call(S, bar, b, SCALL, 0.9)
+    # 1-8: the oars and the drums; the conch call
+    A = [55, 55, 55, 55, 51, 51, 53, 53]
+    oars(B(1), A); crew(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A])
+    call(S, B(4), b, SCALL); call(S, B(8), b, SCALL, 1.1)
+    # 9-16: the rowing song chanted by the crew, answered on brass
+    Bq = [55, 55, 51, 51, 53, 53, 50, 50]
+    oars(B(9), Bq); crew(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.1)
+    for k, (ph, crew_) in enumerate(((ROW1, True), (ROWA, False), (ROW2, True), (ROWB, False))):
+        if crew_: line(S, B(9 + 2 * k), b, ph, [(menchoir, -12, 0.2, 0.3), (menchoir, 0, 0.08, 0.4)], talk_vol=0)
+        else: line(S, B(9 + 2 * k), b, ph, [(brass, 0, 0.18, -0.3), (horn, -12, 0.1, -0.2)], talk_vol=0.03)
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: thinner: the kick and the claps, the waves bigger, the waves' tune low on strings; building back
+    C = [55, 55, 51, 51, 53, 53, 50, 50]
+    oars(B(17), C, 0.85); crew(B(17), 8, 0.85, snare=False)
+    for k in range(17, 25, 2): wave(B(k) + 2 * b, 0.14)
+    line(S, B(17), b, SW1 + SW2 + SW3 + SW4, [(strings, -12, 0.1, -0.2), (horn, -12, 0.08, 0.2)], talk_vol=0.03)
+    if fight():
+        for j in range(16): S.add(B(24) + j * b / 4, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    # 25-32: everything: the waves' tune high on brass and strings; the crew under it; the conch call in octaves
+    Dq = [55, 51, 55, 53, 55, 51, 50, 55]
+    oars(B(25), Dq, 1.1); crew(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2)
+    line(S, B(25), b, SW1 + SW2 + SW3, [(brass, 12, 0.16, -0.15), (strings, 12, 0.08, 0.2), (menchoir, -12, 0.1, 0.1)])
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    call(S, B(31), b, SCALL, 1.1); call(S, B(31), b, SCALL, 0.8, 12); call(S, B(32) + b, b, SCALL, 1.2, 12)
+    talk(S, B(1), b, SHORE_TALK + SHORE_TALK)
+    finish(S, 'Battle_Shore', t0, END, drive=4.6, gain=0.87, talk_gain=0.72, fierce_gain=1.06)
+
+# ------------------------------------------------------------------ the sea cliffs
+CRIFF = (0, 12, 10, 0, 12, 7, 0, 12, 5, 0, 10, 3, 0, 7, 0, 2)       # falling from the octave, group by group
+CACC = (1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0)             # 3-3-3-3-2-2, across two bars
+RCALL = [(76, .5), (78, .5), (79, .5), (83, 2)]                       # E F# G B: the rope teams' call
+SLASH = [(76, .5), (83, .5), (81, .5), (79, .5), (78, .5), (76, 1.5)]
+CW1 = [(76, 2), (83, 1), (81, 1), (79, 2), (78, 1), (76, 1), (74, 4)]     # the Lady of the Wind's gust (E dorian)
+CW2 = [(71, 1), (74, 1), (76, 2), (79, 1), (78, 1), (81, 2), (83, 4)]
+CW3 = [(88, 2), (85, 1), (83, 1), (81, 3), (79, 1), (78, 2), (76, 2)]     # her high cold arc
+CW4 = [(74, 1), (76, 1), (78, 2), (76, 4)]
+ROPE1 = [(76, 1), (78, .5), (79, .5), (83, 1), (83, 1), (85, 1), (83, 1), (83, 2)]   # the Island tune's call in E dorian
+ROPEA = [(79, 1), (78, 1), (76, 1), (78, 1), (79, 1.5), (78, .5), (76, 2)]
+CLIFF_TALK = [
+    ([(76, 1), (78, 1), (79, 1), (83, 5)], [(52, 2), (47, 2), (52, 4)]),                         # E F# G B?   E B E
+    ([(83, 1), (81, 1), (79, 1), (78, 1), (76, 4)], [(50, 1), (52, 1), (47, 2), (48, 4)]),       # B A G F# E   D E B C
+    ([(79, 1), (81, 1), (83, 1), (85, 1), (88, 4)], [(52, 2), (50, 1), (48, 1), (47, 4)]),       # G A B C# E   E D C B
+    ([(88, 1), (85, 1), (83, 1), (81, 1), (79, 4)], [(48, 2), (47, 2), (52, 4)]),                # E C# B A G   C B E
+]
+
+def cliffs():
+    np.random.seed(2508)
+    b = 60 / 168; bar = 4 * b; INTRO = 2; BARS = 32
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    def drop(t, roots, vol=1.0):                                    # each root covers two bars
+        pattern(S, t, b, roots, CRIFF, CACC, vol)
+    def gust(t, beats=2, vol=0.1):                                  # a gust swelling into the next downbeat
+        n = int(beats * b * SR); x = np.random.uniform(-1, 1, n); x = x - np.convolve(x, np.ones(6) / 6, 'same')
+        S.add(t, x * np.linspace(0, 1, n) ** 2.5 * vol * (0.5 if TALK else 1), pan=-0.3)
+    def cdrums(t, bars, vol=1.0, snare=True):                       # kick and falling high toms on the accents; snare 2 and 4
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(16): S.add(at + j * b / 4, drum('shaker', (0.09 if j % 2 else 0.05) * vol * (0.6 if TALK else 1)), pan=0.35)
+            if k % 2 == 0: S.add(at, timpani(40, 0.18 * vol * (0.6 if TALK else 1))); S.add(at, drum('taiko', 0.2 * vol * (0.6 if TALK else 1)), pan=-0.2)
+            if TALK: S.add(at, drum('kick', 0.1 * vol)); continue
+            half = (k % 2) * 8
+            for i in range(8):
+                if CACC[half + i]:
+                    S.add(at + i * b / 2, drum('kick', 0.24 * vol))
+                    S.add(at + i * b / 2, drum('tomhi', 0.1 * vol), pan=0.3)
+                elif FIERCE and i % 2 == 1: S.add(at + i * b / 2, drum('kick', 0.12 * vol))
+            if snare:
+                for j in (1, 3): S.add(at + j * b, drum('snare', 0.36 * vol), pan=0.12)
+                if FIERCE: S.add(at + 3.75 * b, drum('snare', 0.12 * vol), pan=0.12)
+            if k % 4 == 3: gust(at + 2 * b)
+    def whip(t, bars, root, vol=0.035):
+        run = (0, 2, 3, 5, 7, 9, 10, 12, 14, 12, 10, 9, 7, 5, 3, 2)
+        for i in range(bars * 16): S.add(t + i * b / 4, stab(root + 12 + run[i % 16], b / 4 * 0.9, vol=vol * (0.6 if TALK else 1) * (1 if i % 4 == 0 else 0.6)), pan=(-0.5 + i % 16 / 16))
+    # the jingle (two bars): the falling gust slashed on brass; a gust swelling; the drop alone; the rope call
+    if fight():
+        S.add(0, drum('taiko', 0.6)); S.add(0, timpani(40, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
+        seq(S, SLASH, b, 0, lambda m, d: brass(m, d * 0.9, vol=0.2), pan=-0.1)
+        seq(S, SLASH, b, 0, lambda m, d: horn(m - 12, d * 0.9, vol=0.12), pan=0.2)
+        gust(2 * b, 4, 0.1)
+    pattern(S, bar, b, [52], CRIFF[8:], CACC[8:], 0.9)
+    call(S, bar + b, b, RCALL, 0.8)
+    # 1-8: the drop and the drums; the rope call
+    A = [52, 52, 52, 50]
+    drop(B(1), A); cdrums(B(1), 8); voices(S, B(1), 2 * bar, [r - 12 for r in A])
+    call(S, B(4), b, RCALL); call(S, B(8), b, RCALL, 1.1)
+    # 9-16: the Lady of the Wind's gust on the men's choir and low brass; the strings whipping round
+    Bq = [52, 48, 50, 47]
+    drop(B(9), Bq); cdrums(B(9), 8); voices(S, B(9), 2 * bar, [r - 12 for r in Bq], 1.1)
+    line(S, B(9), b, CW1 + CW2, [(menchoir, -12, 0.2, 0.0), (brass, -12, 0.16, -0.2)])
+    whip(B(9), 8, 52)
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: the rope teams calling high, answered from below; thinner, building back
+    C = [52, 52, 48, 50]
+    drop(B(17), C, 0.85); cdrums(B(17), 8, 0.85, snare=False)
+    for k in (17, 21):
+        line(S, B(k), b, ROPE1, [(brass, 0, 0.16, -0.4), (stab, 12, 0.05, -0.5)], talk_vol=0)
+        line(S, B(k + 2), b, ROPEA, [(menchoir, -12, 0.2, 0.4), (horn, -24, 0.08, 0.3)], talk_vol=0.03)
+    if fight():
+        for j in range(16): S.add(B(24) + j * b / 4, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    # 25-32: everything: the Lady's high cold arc and her sigh on strings and brass
+    Dq = [52, 48, 50, 52]
+    drop(B(25), Dq, 1.1); cdrums(B(25), 8, 1.1); voices(S, B(25), 2 * bar, [r - 12 for r in Dq], 1.2)
+    line(S, B(25), b, CW3 + CW4, [(strings, 0, 0.1, 0.2), (brass, 0, 0.16, -0.2), (menchoir, -24, 0.1, 0.0)])
+    whip(B(29), 2, 52, 0.03)
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    call(S, B(31) + 2 * b, b, RCALL, 1.1); call(S, B(32) + b, b, RCALL, 1.2, 12)
+    talk(S, B(1), b, CLIFF_TALK + CLIFF_TALK)
+    finish(S, 'Battle_Sea_Cliffs', t0, END, drive=4.6, gain=0.78, talk_gain=0.75, fierce_gain=1.0)
+
+ALL = dict(country=country, tubes=tubes, marsh=marsh, grass=grass, laurel=laurel, highlands=highlands, shore=shore, cliffs=cliffs)
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

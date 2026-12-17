@@ -9,7 +9,7 @@
 #   23-28 her high cold arc and sigh, on strings and horns, the choir under it; the wind whips again
 #   29-32 the tune's call hammered, climbing a step a bar (E G A B), a roll back to the top
 # Usage: python3 battle_cliffs16.py
-import sys; sys.path.insert(0, '.')
+import os, sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
 from battle_kit import *
@@ -75,5 +75,6 @@ def battle():
     roll(S, B(32) + 2 * b, 2, b, 0.06, 0.42)
     finish(S, 'Battle_Sea_Cliffs', t0, END, drive=3.2)
 
-if __name__ == '__main__':
+if __name__ == '__main__':                                        # the OLD Battle_Sea_Cliffs, replaced by battle_dread16.py
+    if os.environ.get('OLD') != '1': sys.exit('battle_cliffs16.py is the old Battle_Sea_Cliffs: run battle_dread16.py cliffs instead')
     battle()
