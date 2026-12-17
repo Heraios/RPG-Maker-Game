@@ -125,6 +125,7 @@ SONGS = {
     'Battle_Spirits':   ('battle_spirits16.py', None, 60 / 264, 7, 4),     # 7/8: one BeepBox beat = an eighth
     'Battle_Seafarers': ('boss_dread16.py', 'seafarers', 60 / 156, 4, 4),
     'Boss_Great_Boar':  ('boss_dread16.py', 'boar', 60 / 160, 4, 4),
+    'Boss_Meneswa':     ('boss_dread16.py', 'meneswa', 60 / 152, 4, 4),
     'Battle_Salt_Marsh': ('battle_dread16.py', 'marsh', 60 / 140, 4, 4),
     'Battle_Lava_Tubes': ('battle_dread16.py', 'tubes', 60 / 120, 4, 4),
     'Battle_Lava_Tube_Country': ('battle_dread16.py', 'country', 60 / 144, 4, 4),

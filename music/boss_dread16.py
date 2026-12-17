@@ -23,7 +23,15 @@
 # Battle_Seafarers (C phrygian at 156; any fight with Seafarers): the drill: the pattern hammering C with Thenmy's dark
 #   D flat; the snare drilled in sixteenths, the kick marching; the Seafarer fanfare as cold brass calls, then in full
 #   on low brass and men's voices; the drill alone with the fanfare's runs on a piccolo; everything, a fourth up.
-# Usage: python3 boss_dread16.py boar parl daughter lady seafarers   (TALK=1 for the Talk versions)
+# Boss_Meneswa (C minor at 152; the Princess, Act 5): her own theme (Thenmy's noble fifth twisted into a tritone, C up
+#   to G flat, falling through his dark D flat) taken out of its slow waltz and made brutal. The pattern: C hammered
+#   with the tritone leaping out of it (C C G-flat C C D-flat C G-flat); the kick in double sixteenths, the snare and
+#   organ chords cracking on two and four, a war drum on every beat, bells tolling on the tritones. Her theme on organ
+#   and low brass; her army's drill, the Seafarer fanfare, on low brass and men's voices over the drilled snare; her
+#   theme high on the choir with strings shivering and the bells; then unmasked (her mother's blood): Thenmy's fifth
+#   called and answered by her tritone, fire roaring, and her theme a step up in C-sharp minor; the tritone hammered.
+#   Jingle: the bell tolling twice over an organ drone, and the tritone slashed on the brass.
+# Usage: python3 boss_dread16.py boar parl daughter lady seafarers meneswa   (TALK=1 for the Talk versions)
 import sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
@@ -386,6 +394,89 @@ def seafarers():
     talk(S, B(1), b, SEA_TALK + SEA_TALK)
     finish(S, 'Battle_Seafarers', t0, END, drive=4.6, gain=0.8, talk_gain=0.7)
 
-ALL = dict(boar=boar, parl=parl, daughter=daughter, lady=lady, seafarers=seafarers)
+# ------------------------------------------------------------------ Meneswa
+_MT = [[(72, 2), (78, 1)], [(77, 1.5), (75, .5), (73, 1)], [(72, 1), (73, 1), (75, 1)], [(73, 3)],
+       [(80, 2), (79, 1)], [(78, 1.5), (77, .5), (75, 1)], [(73, 1), (72, 1), (71, 1)], [(72, 3)]]   # her theme, 3/4
+MTHEME = [n for bar_ in _MT for n in [(bar_[0][0], bar_[0][1] + 1)] + bar_[1:]]   # ... in 4/4: each bar's first note held
+MRIFF2 = (0, 0, 6, 0, 0, 1, 0, 6)                                     # C C Gb C C Db C Gb
+MACC2 = (1, 0, 1, 0, 1, 0, 1, 0)
+MROOTS = [60, 61, 60, 61, 56, 54, 55, 60]                             # Cm Db Cm Db | Ab Gb G Cm
+MCH = {60: (60, 63, 67), 61: (61, 65, 68), 56: (56, 60, 63), 54: (54, 58, 61), 55: (55, 59, 62)}
+TRI = [(72, .5), (78, 1.5)]                                          # C up to G flat: her tritone
+FIFTH = [(72, .5), (79, 1.5)]                                        # C up to G: Thenmy's noble fifth
+MENESWA_TALK = [
+    ([(72, 1), (75, 1), (79, 1), (80, 5)], [(48, 2), (54, 2), (48, 4)]),                         # C Eb G Ab?   C Gb C
+    ([(79, 1), (77, 1), (75, 1), (73, 1), (72, 4)], [(49, 1), (48, 1), (54, 2), (53, 4)]),       # G F Eb Db C  Db C Gb F
+    ([(72, 1), (79, 2), (77, 1), (76, 4)], [(54, 2), (53, 1), (51, 1), (49, 4)]),                # Thenmy's fifth: C G F E   Gb F Eb Db
+    ([(75, 1), (77, 1), (79, 1), (84, 5)], [(49, 2), (47, 2), (48, 4)]),                         # Eb F G C?    Db B C
+]
+
+def meneswa():
+    np.random.seed(3106)
+    b = 60 / 152; bar = 4 * b; INTRO = 3; BARS = 36
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    pat = lambda t, roots, vol=1.0: drive(S, t, b, [r - 12 for r in roots], MRIFF2, MACC2, vol)
+    def drm(t, bars, vol=1.0, drill=False):                         # double-kick sixteenths; snare and organ on two and four
+        boss_drums(S, t, b, bars, vol=vol, kicks=(0, 0.25, 1, 1.25, 2, 2.25, 3, 3.25), snares=(1, 3))
+        if TALK: return
+        for k in range(bars):
+            if drill:
+                for j in range(16): S.add(t + k * bar + j * b / 4, drum('snare', (0.1 if j % 2 == 0 else 0.05) * vol), pan=0.15)
+    def chords(t, roots, vol=1.0):                                  # organ chords cracking on two and four
+        for k, r in enumerate(roots):
+            for j in (1, 3):
+                for m in MCH[r]: S.add(t + k * bar + j * b, organ(m, b * 0.45, vol=T(0.035 * vol)), pan=(-0.3, 0.3)[j // 2])
+    def toll(t, m=72, vol=0.06):                                    # a bell tolling
+        S.add(t, bell(m, 2.0, vol=T(vol)), pan=-0.3); S.add(t, bell(m + 6, 1.6, vol=T(vol * 0.4)), pan=0.3)
+    def fire(t, beats=4, vol=0.1):                                  # the forests burning: a roar swelling
+        n = int(beats * b * SR); x = lowpass(np.random.uniform(-1, 1, n), 1200)
+        tt = np.arange(n) / SR; crackle = (np.random.uniform(0, 1, n) > 0.997) * np.random.uniform(-1, 1, n) * 3
+        S.add(t, (x * 2 + crackle) * np.sin(np.pi * tt / tt[-1]) ** 2 * vol * (0.4 if TALK else 1), pan=0.2)
+    # the jingle (three bars): the bell tolling twice over an organ drone; the tritone slashed on the brass; a roll
+    for k in range(2): toll(k * 1.5 * b, 60, 0.12)
+    S.add(0, organ(36, 2 * bar, vol=T(0.08))); S.add(0, organ(42, 2 * bar, vol=T(0.05)))
+    if fight():
+        S.add(bar, drum('taiko', 0.6)); S.add(bar, timpani(36, 0.4)); S.add(bar, cymbal(0.09, 2.5), pan=0.2)
+        for m in (48, 54, 60): S.add(bar, brass(m, 1.6, vol=0.12), pan=-0.1)
+    call(S, bar, b, TRI + TRI, 1.1)
+    pat(2 * bar, [60], 0.9); roll_in(S, 2 * bar + 2 * b, 2, b)
+    # 1-8: her theme on organ and low brass, over the pattern
+    pat(B(1), MROOTS); drm(B(1), 8); chords(B(1), MROOTS); voices(S, B(1), bar, [r - 24 for r in MROOTS])
+    line(S, B(1), b, MTHEME, [(brass, 0, 0.22, -0.15), (organ, 0, 0.05, 0.15), (horn, -12, 0.1, 0.0)])
+    for k in (1, 5): toll(B(k) + 0.5 * b)
+    # 9-16: her army's drill: the Seafarer fanfare on low brass and men's voices over the drilled snare
+    Bq = [60, 56, 58, 60, 65, 61, 63, 55]
+    pat(B(9), Bq, 1.05); drm(B(9), 8, 1.05, drill=True); voices(S, B(9), bar, [r - 24 for r in Bq], 1.1)
+    line(S, B(9), b, FANFARE + FANFARE, [(brass, -12, 0.22, -0.15), (menchoir, -12, 0.14, 0.15)])
+    call(S, B(12) + 2 * b, b, TRI, 1.0); call(S, B(16) + 2 * b, b, TRI, 1.1)
+    # 17-24: her theme high on the choir, strings shivering above, the bells on its tritones
+    pat(B(17), MROOTS, 1.05); drm(B(17), 8, 1.05); chords(B(17), MROOTS, 1.2); voices(S, B(17), bar, [r - 24 for r in MROOTS], 1.2)
+    line(S, B(17), b, MTHEME, [(choir, 0, 0.08, 0.0), (strings, 12, 0.08, 0.3), (brass, 0, 0.14, -0.2)])
+    seq(S, [(m + 12 if m in (78, 71, 80) else None, d) for m, d in MTHEME], b, B(17), lambda m, d: bell(m, 1.2, vol=T(0.06)), pan=-0.4)
+    tremble(S, B(21), b, 4, notes=(84, 85))
+    if fight(): S.add(B(17), cymbal(0.1, 2), pan=0.3)
+    # 25-32: unmasked: Thenmy's fifth called, her tritone answering; fire; her theme a step up in C-sharp minor
+    U = [61, 61, 62, 62, 61, 61, 62, 61]
+    pat(B(25), U, 1.1); drm(B(25), 8, 1.1); voices(S, B(25), bar, [r - 24 for r in U], 1.2)
+    for k in (25, 26):
+        call(S, B(k), b, FIFTH, 0.7, 12); call(S, B(k) + 2 * b, b, up(TRI, 1), 1.2)
+    fire(B(26), 8, 0.1)
+    U2 = [r + 1 for r in MROOTS[:6]]
+    line(S, B(27), b, up(MTHEME, 1)[:16], [(brass, 0, 0.22, -0.15), (strings, 12, 0.1, 0.2), (menchoir, -12, 0.1, 0.0)])
+    for k, r in enumerate(U2):                                       # her organ chords, a step up
+        for j in (1, 3):
+            for m in MCH[r - 1]: S.add(B(27 + k) + j * b, organ(m + 1, b * 0.45, vol=T(0.04)), pan=(-0.3, 0.3)[j // 2])
+    fire(B(30), 8, 0.12)
+    if fight(): S.add(B(25), cymbal(0.12, 2.5), pan=-0.3)
+    # 33-36: back in C minor: the tritone hammered, the bell tolling; a roll back to the top
+    Dq = [60, 60, 61, 60]
+    pat(B(33), Dq, 1.15); drm(B(33), 4, 1.15); chords(B(33), Dq, 1.2); voices(S, B(33), bar, [r - 24 for r in Dq], 1.2)
+    for k in (33, 34, 35): call(S, B(k), b, TRI + TRI, 1.1 + 0.05 * (k - 33)); toll(B(k))
+    roll_in(S, B(36) + 2 * b, 2, b)
+    talk(S, B(1), b, MENESWA_TALK + MENESWA_TALK + MENESWA_TALK[:1])   # nine exchanges: 36 bars
+    finish(S, 'Boss_Meneswa', t0, END, drive=4.6, gain=0.84, talk_gain=0.67)
+
+ALL = dict(boar=boar, parl=parl, daughter=daughter, lady=lady, seafarers=seafarers, meneswa=meneswa)
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

@@ -1788,7 +1788,7 @@ end, she yields.
 - **Phase 2:** 750 / 27 / 16 / 48 (MAT 28). **Moves:** Ahihari (fire, random hits); Keriben (heavy earth); Flaying
   Strike; Mea-uhagun (the whole party's turns pushed back); Mock; Tiho-uhagun (when hurt).
 - **Talk:** to come.
-- **Tactics (tier 3).** Her music is her own theme, *Meneswa*.
+- **Tactics (tier 3).** Her music is her boss theme, *Boss_Meneswa* (her own theme made brutal), with a Talk version.
 
 **Remembered**
 - *Insight 1:* "The Princess. Thenmy's sister. She hates everything here."

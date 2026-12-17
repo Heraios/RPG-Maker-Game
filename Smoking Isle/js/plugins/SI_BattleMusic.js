@@ -24,7 +24,7 @@
  * @param Talk Versions
  * @desc Battle tracks that have a Talk version (the same name with _Talk on the
  * end). While the party talks, the music switches to it at the same spot.
- * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country, Battle_Lava_Tubes, Miniboss_Lava_Tubes, Battle_Salt_Marsh, Miniboss_Salt_Marsh, Battle_Grasslands, Miniboss_Grasslands, Battle_Laurel_Forest, Miniboss_Laurel_Forest, Battle_Highlands, Miniboss_Highlands, Battle_Shore, Miniboss_Shore, Battle_Sea_Cliffs, Miniboss_Sea_Cliffs, Battle_Volcanic_Desert, Miniboss_Volcanic_Desert, Battle_Snowy_Peak, Miniboss_Snowy_Peak, Battle_Crater_Lake, Miniboss_Crater_Lake, Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods, Battle_Seafarers
+ * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country, Battle_Lava_Tubes, Miniboss_Lava_Tubes, Battle_Salt_Marsh, Miniboss_Salt_Marsh, Battle_Grasslands, Miniboss_Grasslands, Battle_Laurel_Forest, Miniboss_Laurel_Forest, Battle_Highlands, Miniboss_Highlands, Battle_Shore, Miniboss_Shore, Battle_Sea_Cliffs, Miniboss_Sea_Cliffs, Battle_Volcanic_Desert, Miniboss_Volcanic_Desert, Battle_Snowy_Peak, Miniboss_Snowy_Peak, Battle_Crater_Lake, Miniboss_Crater_Lake, Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods, Boss_Meneswa, Battle_Seafarers
  *
  * @param Talk Fade
  * @desc Seconds for the switch between the battle music and its Talk version.

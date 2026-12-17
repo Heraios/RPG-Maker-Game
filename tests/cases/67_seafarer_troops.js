@@ -27,7 +27,7 @@ module.exports = {
         t.eq(r.setup, '', 'every troop sets up with someone to fight');
         t.eq(r.priestHelp, '', 'every troop with a Priest hides a Marine or Axeman to call for help');
         t.ok(r.music.slice(0, 16).every(m => m === 'Battle_Seafarers'), 'Seafarer fights play Battle_Seafarers: ' + r.music.slice(0, 16).join(','));
-        t.eq(r.music[16] + '/' + r.music[17], 'Battle_Seafarers/Meneswa', 'the Lady of the Sword and Meneswa have their own boss music');
+        t.eq(r.music[16] + '/' + r.music[17], 'Battle_Seafarers/Boss_Meneswa', 'the Lady of the Sword and Meneswa have their own boss music');
         t.eq(r.lady + '/' + r.meneswa, '96/97', 'boss troops 96 and 97');
         t.eq(r.switchName, 'Meneswa surrendered (Act 5)', 'switch 10 is named');
     },
