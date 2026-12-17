@@ -159,6 +159,6 @@ def shore():
     roll(S, B(32) + 2 * b, 2, b, 0.06, 0.42)
     finish(S, 'Battle_Shore', t0, END, drive=3.5)
 
-ALL = dict(highlands=highlands, shore=shore)
+ALL = dict(shore=shore)          # highlands() is the old Battle_Highlands, replaced by battle_dread16.py
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

@@ -48,7 +48,30 @@
 #   swelling, building back   25-32 everything: the tune's call low on brass and men's voices, its answer high on
 #   strings, the call across it
 #   The talk: Yoon asks with the Island tune's own phrases; whatever it is answers low, leaning on F.
-# Usage: python3 battle_dread16.py country tubes marsh grass   (TALK=1 and/or FIERCE=1 for the other versions)
+#
+# The laurel forest (Laurel_Forest is F at 88; this is at 176): Battle_Laurel_Forest
+#   the branches: low strings swaying through F minor in eighths (F C F A-flat G-flat F C A-flat: her temper, with a
+#       dark flat second), the bass on every beat; tribal drums: toms rolling in sixteenths, kick on one and three
+#   her call: Falmi's theme's first notes in the minor (C A-flat F A-flat C), on cold brass
+#   jingle: a hit, F and G flat together; the branches alone; the call
+#   1-8 the branches and the drums, the call   9-16 darker roots (D flat, B flat, C); her temper (Falmi's theme in the
+#   minor) on low brass and men's voices, high strings shaking   17-24 only the toms and the branches; then the
+#   Master of Deception's trick: everything jumps a tritone (to B) for two bars, bells playing her theme in the wrong
+#   key, a giggle; snapped back, building   25-32 everything: her temper broad on low brass and men's voices
+#   33-40 the theme high on strings and brass, the sprout (F A-flat C F) stabbed at the end
+#   The talk: Yoon asks up her theme; she answers low, once in the wrong key.
+#
+# The highlands (Alpine_Forest is F at 66; this is at 132; also Idekeu and Chafakeu): Battle_Highlands
+#   the gallop: the bass galloping on F (DUM da-da), the last beat of each bar pulled to the cold B natural (the
+#       Lydian note of Alpine_Forest, a tritone away); open fifths held high on voices and strings, nothing warm
+#   the wind's call: the Lady of the Wind's falling gust, moved into F, on cold brass
+#   jingle: a hit, F and B together; the gallop alone; the call
+#   1-8 the gallop and the drums, the call   9-16 the Lady of the Wind's motif on the men's choir and low brass, the
+#   strings whipping round like wind   17-24 thinner: the gallop and the kick, the Shepherd's pipe high and cold, the
+#   herds' bells; timpani building   25-32 everything: Falmi's theme as the alpine forest plays it, broad on brass
+#   and high strings, the call at the end
+#   The talk: Yoon asks up the bright Lydian scale; the answer comes low, on the wind's E flat.
+# Usage: python3 battle_dread16.py country tubes marsh grass laurel highlands   (TALK=1 and/or FIERCE=1 for the other versions)
 import sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
@@ -355,6 +378,178 @@ def grass():
     talk(S, B(1), b, GRASS_TALK + GRASS_TALK)
     finish(S, 'Battle_Grasslands', t0, END, drive=4.6, gain=0.8, talk_gain=0.76, fierce_gain=1.04)
 
-ALL = dict(country=country, tubes=tubes, marsh=marsh, grass=grass)
+# ------------------------------------------------------------------ the laurel forest
+LRIFF = (0, 7, 12, 15, 13, 12, 7, 3)                                # F C F' Ab' Gb' F' C Ab: the branches swaying
+LF1 = [(84, .5), (80, .5), (77, .5), (80, .5), (84, 1), (85, .5), (84, .5), (82, .5), (80, .5), (79, .5), (80, .5), (77, 2)]
+LF2 = [(85, .5), (84, .5), (82, .5), (80, .5), (79, 1), (84, 1), (80, .5), (77, .5), (79, .5), (76, .5), (77, 2)]
+LCALL = [(84, .5), (80, .5), (77, .5), (80, .5), (84, 2)]           # C Ab F Ab C: her theme's first notes, in the minor
+LAUREL_TALK = [
+    ([(77, 1), (80, 1), (84, 1), (85, 5)], [(49, 1.5), (48, .5), (46, 2), (48, 4)]),             # F Ab C Db?   Db C Bb C
+    ([(84, 1), (80, 1), (77, 1), (80, 1), (79, 4)], [(48, 1), (49, 1), (48, 2), (53, 4)]),       # C Ab F Ab G   C Db C F
+    ([(85, 1), (84, 1), (82, 1), (80, 1), (79, 4)], [(47, 2), (48, 2), (53, 4)]),                # Db C Bb Ab G  B (the trick) C F
+    ([(77, 1), (79, 1), (80, 1), (84, 1), (83, 4)], [(49, 2), (48, 2), (53, 4)]),                # F G Ab C B?   Db C F
+]
+
+def laurel():
+    np.random.seed(2505)
+    b = 60 / 176; bar = 4 * b; INTRO = 2; BARS = 40
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    broad = lambda ph: [(m, d * 2) for m, d in ph]
+    def branches(t, roots, vol=1.0):                                # strings swaying in eighths; the bass on every beat
+        e = b / 2; bv, sv = (0.75, 0.5) if TALK else (1.0, 1.0)
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for i, iv in enumerate(LRIFF):
+                a = 1.0 if i % 2 == 0 else 0.7
+                S.add(at + i * e, stab(r + iv, e * 0.85, vol=0.085 * vol * a * sv), pan=-0.5 + i / 8)
+                if FIERCE: S.add(at + i * e, stab(r + iv + 12, e * 0.6, vol=0.04 * vol * a * sv), pan=0.5 - i / 8)
+            for j in range(4): S.add(at + j * b, pluckbass(r - 12, b * 0.8, vol=0.085 * vol * bv * (1 if j % 2 == 0 else 0.8)))
+            S.add(at + 3.5 * b, pluckbass(r - 12 + 1, b * 0.4, vol=0.07 * vol * bv))            # the flat second, pushing
+    def toms(t, bars, vol=1.0, kick=True):                          # tribal: toms rolling in sixteenths
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(16): S.add(at + j * b / 4, drum('shaker', (0.09 if j % 2 else 0.05) * vol * (0.6 if TALK else 1)), pan=0.35)
+            if TALK:
+                S.add(at, drum('tom', 0.12 * vol), pan=-0.2); S.add(at + 2 * b, drum('tom', 0.08 * vol), pan=-0.2); continue
+            for j, kind, v in ((0, 'tom', 0.26), (3, 'tom', 0.18), (6, 'tomhi', 0.2), (8, 'tom', 0.24), (10, 'tomhi', 0.16), (11, 'tom', 0.18), (14, 'tomhi', 0.2), (15, 'tomhi', 0.14)):
+                S.add(at + j * b / 4, drum(kind, v * vol), pan=(-0.3 if kind == 'tom' else 0.3))
+            if kick:
+                for j in ((0, 2) if not FIERCE else (0, 1, 2, 3)): S.add(at + j * b, drum('kick', 0.24 * vol))
+                for j in (1, 3): S.add(at + j * b, drum('snare', 0.3 * vol), pan=0.12)
+                if FIERCE:
+                    for j in (1.75, 3.75): S.add(at + j * b, drum('snare', 0.1 * vol), pan=0.12)
+            if k % 2 == 0: S.add(at, drum('taiko', (0.22 if FIERCE else 0.16) * vol), pan=-0.15)
+    # the jingle (two bars): a hit, F and G flat; the branches alone; the call
+    if fight():
+        S.add(0, drum('taiko', 0.6)); S.add(0, timpani(41, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
+        for m in (41, 42, 53): S.add(0, brass(m, 1.4, vol=0.12), pan=-0.1)
+        for m in (53, 54): S.add(0, menchoir(m, 2.0, vol=0.07))
+        for j in range(16): S.add(bar + 2 * b + j * b / 8, drum('snare', 0.04 + 0.3 * (j / 15) ** 1.5), pan=0.12)
+    branches(bar, [53], 0.9)
+    call(S, bar, b, LCALL, 0.9)
+    # 1-8: the branches and the drums; the call
+    A = [53, 53, 53, 53, 53, 53, 49, 49]
+    branches(B(1), A); toms(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A])
+    call(S, B(4), b, LCALL); call(S, B(8), b, LCALL, 1.1)
+    # 9-16: darker roots; her temper on low brass and men's voices; high strings shaking
+    Bq = [53, 53, 49, 49, 46, 46, 48, 48]
+    branches(B(9), Bq); toms(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.1)
+    line(S, B(9), b, LF1 + LF2, [(brass, -12, 0.2, -0.15), (menchoir, -24, 0.14, 0.15)])
+    line(S, B(13), b, LF1 + LF2, [(horn, -12, 0.14, 0.25)], talk_vol=0)
+    tremble(S, B(13), b, 4, notes=(84, 85))
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3)
+    # 17-24: only the toms and the branches; the Master of Deception's trick (a tritone away); snapped back
+    branches(B(17), [53, 53], 0.85); toms(B(17), 2, 0.8, kick=False)
+    branches(B(19), [47, 47], 0.85); toms(B(19), 2, 0.7, kick=False)
+    seq(S, LF1[:7], b, B(19), lambda m, d: bell(m + 6, max(d * 0.5, 0.4), vol=0.06 * (0.7 if TALK else 1)), pan=0.45)
+    for i in range(8): S.add(B(20) + 2.5 * b + i * 0.06, flute(93 - (i % 2) * 2 - i // 3, 0.08, vol=0.08), pan=0.5)   # a giggle
+    if fight(): S.add(B(21), drum('taiko', 0.5)); S.add(B(21), cymbal(0.07, 1.5), pan=-0.3)
+    branches(B(21), [53, 53, 49, 48], 0.95); toms(B(21), 4, 0.9, kick=False)
+    if fight():
+        for j in range(16): S.add(B(24) + j * b / 4, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    call(S, B(22), b, LCALL, 0.8, 12)
+    # 25-32: everything: her temper broad on low brass and men's voices
+    Dq = [53, 53, 49, 49, 46, 48, 53, 53]
+    branches(B(25), Dq, 1.1); toms(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2)
+    line(S, B(25), b, broad(LF1 + LF2)[:12], [(brass, -12, 0.22, -0.15), (menchoir, -24, 0.14, 0.15)])
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    # 33-40: the theme high on strings and brass; the sprout (F Ab C F) stabbed at the end
+    Eq = [53, 53, 49, 49, 46, 46, 48, 48]
+    branches(B(33), Eq, 1.1); toms(B(33), 8, 1.15); voices(S, B(33), bar, [r - 12 for r in Eq], 1.2)
+    line(S, B(33), b, LF1 + LF2, [(strings, 12, 0.09, 0.2), (brass, 0, 0.16, -0.2)])
+    line(S, B(37), b, LF1 + LF2, [(strings, 12, 0.1, 0.2), (brass, 0, 0.18, -0.2), (choir, 0, 0.06, 0.0)])
+    if fight(): S.add(B(37), cymbal(0.1, 2), pan=-0.3)
+    for k in (39, 40): call(S, B(k) + 2 * b, b, [(77, .25), (80, .25), (84, .25), (89, 1.25)], 1.1)
+    T = LAUREL_TALK
+    talk(S, B(1), b, T + T + T[:2])                                   # ten exchanges: 160 beats, the whole loop
+    finish(S, 'Battle_Laurel_Forest', t0, END, drive=4.6, gain=0.71, talk_gain=0.73, fierce_gain=1.04)
+
+# ------------------------------------------------------------------ the highlands
+HF1 = [(84, .5), (81, .5), (77, .5), (81, .5), (84, 1), (86, .5), (84, .5), (83, .5), (81, .5), (79, .5), (81, .5), (77, 2)]
+HF2 = [(86, .5), (84, .5), (83, .5), (81, .5), (79, 1), (84, 1), (81, .5), (77, .5), (79, .5), (76, .5), (77, 2)]
+GUST = [(77, 2), (84, 1), (82, 1), (80, 2), (79, 1), (77, 1), (75, 4)]   # the Lady of the Wind's gust, in F: F C Bb Ab G F Eb
+RISE = [(72, 1), (75, 1), (77, 2), (80, 1), (79, 1), (82, 2), (84, 4)]   # ... and it rises: C Eb F Ab G Bb C
+HCALL = [(77, 1), (84, .5), (82, .5), (80, .5), (79, .5), (77, 1)]      # the gust, quick
+HIGH_TALK = [
+    ([(77, 1), (84, 1), (83, 1), (81, 5)], [(53, 2), (51, 1), (48, 1), (53, 4)]),                # F C B A?     F Eb C F
+    ([(81, 1), (83, 1), (84, 1), (88, 1), (89, 4)], [(47, 2), (48, 2), (53, 4)]),                # A B C E F    B C F
+    ([(89, 1), (84, 1), (83, 1), (79, 1), (77, 4)], [(53, 1), (51, 1), (48, 2), (46, 4)]),       # F C B G F    F Eb C Bb
+    ([(77, 1), (79, 1), (81, 2), (83, 4)], [(48, 2), (51, 2), (53, 4)]),                         # F G A B?     C Eb F
+]
+
+def highlands():
+    np.random.seed(2506)
+    b = 60 / 132; bar = 4 * b; INTRO = 2; BARS = 32
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    broad = lambda ph: [(m, d * 2) for m, d in ph]
+    def gallop(t, roots, vol=1.0):                                  # DUM da-da on every beat; the last beat pulled to B
+        bv, sv = (0.75, 0.5) if TALK else (1.0, 1.0)
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for j in range(4):
+                m = r + 6 if j == 3 else r
+                for o, d, a in ((0, 0.5, 1.0), (0.5, 0.25, 0.65), (0.75, 0.25, 0.65)):
+                    S.add(at + (j + o) * b, pluckbass(m - 12, d * b * 0.85, vol=0.1 * vol * a * bv))
+                    S.add(at + (j + o) * b, stab(m, d * b * 0.8, vol=0.07 * vol * a * sv), pan=-0.2)
+                    if FIERCE: S.add(at + (j + o) * b, stab(m + 12, d * b * 0.6, vol=0.035 * vol * a * sv), pan=0.3)
+            for m in (r + 19, r + 24):                                # open fifths held high and cold
+                S.add(at, strings(m, bar * 0.99, vol=0.025 * vol * (0.6 if TALK else 1)), pan=(-0.3, 0.3)[m % 2])
+    def gdrums(t, bars, vol=1.0, snare=True):                       # the kick on the gallop, snare on two and four
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(8): S.add(at + j * b / 2, drum('shaker', (0.1 if j % 2 else 0.06) * vol * (0.6 if TALK else 1)), pan=0.35)
+            if TALK:
+                S.add(at, drum('kick', 0.12 * vol)); S.add(at + 2 * b, drum('kick', 0.08 * vol)); continue
+            for j in ((0, 2) if not FIERCE else (0, 1, 2, 3)):
+                for o, v in ((0, 0.26), (0.5, 0.14), (0.75, 0.14)): S.add(at + (j + o) * b, drum('kick', v * vol))
+            if snare:
+                for j in (1, 3): S.add(at + j * b, drum('snare', 0.36 * vol), pan=0.12)
+            if k % 2 == 0: S.add(at, drum('taiko', (0.22 if FIERCE else 0.16) * vol), pan=-0.15)
+            if k % 4 == 3: S.add(at + 2 * b, timpani(41, 0.15 * vol))
+    def whip(t, bars, root, vol=0.035):                             # the wind: strings racing up and down
+        run = (0, 2, 3, 5, 7, 8, 10, 12, 14, 12, 10, 8, 7, 5, 3, 2)
+        for i in range(bars * 16): S.add(t + i * b / 4, stab(root + 12 + run[i % 16], b / 4 * 0.9, vol=vol * (0.6 if TALK else 1) * (1 if i % 4 == 0 else 0.6)), pan=(-0.5 + i % 16 / 16))
+    # the jingle (two bars): a hit, F and B together; the gallop alone; the call
+    if fight():
+        S.add(0, drum('taiko', 0.6)); S.add(0, timpani(41, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
+        for m in (41, 47, 53): S.add(0, brass(m, 1.4, vol=0.12), pan=-0.1)
+        for m in (53, 59): S.add(0, menchoir(m, 2.0, vol=0.07))
+        S.add(0.5, bell(95, 1.5, vol=0.06), pan=0.4)
+        for j in range(16): S.add(bar + 2 * b + j * b / 8, drum('snare', 0.04 + 0.3 * (j / 15) ** 1.5), pan=0.12)
+    gallop(bar, [53], 0.9)
+    call(S, bar, b, HCALL, 0.9)
+    # 1-8: the gallop and the drums; the call
+    A = [53, 53, 53, 53, 51, 51, 53, 53]
+    gallop(B(1), A); gdrums(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A])
+    call(S, B(4), b, HCALL); call(S, B(8), b, HCALL, 1.1)
+    # 9-16: the Lady of the Wind on the men's choir and low brass; the strings whipping round
+    Bq = [53, 51, 51, 56, 51, 48, 46, 46]
+    gallop(B(9), Bq); gdrums(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.1)
+    line(S, B(9), b, GUST + RISE, [(menchoir, -12, 0.2, 0.0), (brass, -12, 0.16, -0.2)])
+    whip(B(9), 8, 53)
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: thinner: the gallop and the kick; the Shepherd's pipe high and cold; the herds' bells; timpani building
+    C = [53, 53, 51, 51, 53, 53, 48, 48]
+    gallop(B(17), C, 0.9); gdrums(B(17), 8, 0.85, snare=False)
+    for k in (17, 21): seq(S, HF1, b, B(k), lambda m, d: flute(m + 12, d * 0.85, vol=0.07 * (0.7 if TALK else 1)), pan=0.45)
+    for k in range(8):
+        for j in (0, 2): S.add(B(17 + k) + j * b + 0.5 * b, bell((89, 91, 93, 96)[(k * 2 + j) % 4], 0.4, vol=0.03), pan=(-0.6, 0.6)[j // 2])
+    if fight():
+        for i in range(32): S.add(B(23) + i * b / 4, timpani(41, 0.04 + 0.006 * i))
+        for j in range(16): S.add(B(24) + j * b / 4, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    call(S, B(20), b, HCALL, 0.8, 12)
+    # 25-32: everything: Falmi's theme as the alpine forest plays it, broad on brass and high strings; the call
+    Dq = [53, 53, 55, 53, 55, 48, 48, 53]
+    gallop(B(25), Dq, 1.1); gdrums(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2)
+    line(S, B(25), b, broad(HF1 + HF2), [(brass, 0, 0.18, -0.15), (strings, 12, 0.08, 0.2), (menchoir, -12, 0.1, 0.1)])
+    whip(B(29), 3, 53, 0.03)
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    call(S, B(32) + b, b, HCALL, 1.2)
+    talk(S, B(1), b, HIGH_TALK + HIGH_TALK)
+    finish(S, 'Battle_Highlands', t0, END, drive=4.6, gain=0.75, talk_gain=0.7, fierce_gain=1.1)
+
+ALL = dict(country=country, tubes=tubes, marsh=marsh, grass=grass, laurel=laurel, highlands=highlands)
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

@@ -138,6 +138,6 @@ def laurel():
     roll(S, B(32) + 2 * b, 2, b, 0.06, 0.42)
     finish(S, 'Battle_Laurel_Forest', t0, END, drive=2.6)
 
-ALL = dict(laurel=laurel)          # grass() is the old Battle_Grasslands, replaced by battle_dread16.py
+ALL = dict()          # grass() and laurel() are the old battle themes, replaced by battle_dread16.py
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

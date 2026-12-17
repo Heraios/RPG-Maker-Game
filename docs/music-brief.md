@@ -173,8 +173,9 @@ sections, a key lift near the end of the loop. Shared parts are in `music/battle
   rebuilt on Pada's tune (melody first: the riff-based version didn't land).
 - **New style (dread), in progress:** the user wants the battle themes to be "the dread and the driving pattern, mostly",
   like Strange Journey: a relentless minor-key pattern in bass and stabs, choir and slow tremolo for dread, the tune
-  only as calls. Shared parts in `music/dread_kit.py`; themes in `music/battle_dread16.py`. Done: Battle_Lava_Tube_Country, Battle_Lava_Tubes, Battle_Salt_Marsh, Battle_Grasslands.
-  To redo in this style: Laurel_Forest, Highlands, Shore, Sea_Cliffs, Volcanic_Desert, Snowy_Peak, Crater_Lake. Each gets four versions on one timeline: Battle_X, **Battle_X_Talk**,
+  only as calls. Shared parts in `music/dread_kit.py`; themes in `music/battle_dread16.py`. Done: Battle_Lava_Tube_Country, Battle_Lava_Tubes, Battle_Salt_Marsh, Battle_Grasslands, Battle_Laurel_Forest,
+  Battle_Highlands. Each area has its own pattern and drums (the user found shared ones samey).
+  To redo in this style: Shore, Sea_Cliffs, Volcanic_Desert, Snowy_Peak, Crater_Lake. Each gets four versions on one timeline: Battle_X, **Battle_X_Talk**,
   Miniboss_X, Miniboss_X_Talk.
 - **Talk versions:** while the party talks in a fight, the music switches at the same spot to the track's _Talk
   version (the band holding its breath: drums and brass out, the pattern still pulsing, a muted horn asking and a
