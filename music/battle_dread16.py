@@ -28,25 +28,25 @@
 #   The talk: Yoon asks up through the cave's scale; the cave answers low, on A and B flat, E flat and C sharp.
 #
 # The salt marsh (Salt_Marsh is E minor at 70; this is at 140): Battle_Salt_Marsh
-#   the pattern: in seven (2+2+3 eighths), limping like something wading: E, E, then B flat dragging on it (the
-#       Marsh tune's unease, a tritone away), the low strings and bass
+#   the grind: low bass in sixteenths churning like mud, E rubbing on F, B flat (the Marsh tune's unease, a tritone
+#       away) cutting in at the end of each bar; held low brass and a drone on top; rock drums with tom fills
 #   the marsh call: the Marsh tune's first steps, E G A, onto the B flat, on cold brass
-#   jingle: a hit with E and B flat on the men's choir; the pattern alone; the call
-#   1-8 the pattern and the drums, the call   9-16 darker roots (C, D, B flat), high strings shaking between B and B
-#   flat; the choir sings the tune's second phrase slowly   17-24 the drums drop away: the pattern alone in the reeds,
-#   the Hags' lullaby (the tune in three) high on flute and bell above it, watching; the snare building back
-#   25-32 everything: the Marsh tune on low brass and men's voices, then its B flat phrase high on strings, the call
+#   jingle: a hit with E and B flat on the men's choir; the grind alone; the call
+#   1-8 the grind, the drums, the men's choir chanting the Marsh tune low   9-16 darker roots (C, D, B flat); the
+#   brass take the tune's B flat phrase, high strings shaking between E and F   17-24 thinner (the kick and the grind,
+#   the toms rolling, the tune's last phrase on the choir), building back   25-32 everything, the snare doubled, the
+#   whole tune on brass and choir, the call
 #   The talk: Yoon asks up the tune; the marsh answers low, sinking onto B flat and E.
 #
 # The grasslands (Grasslands is G at 80; this is at 160): Battle_Grasslands
-#   the pattern: a gallop in the island's 3-3-2: G, its fifth and octave climbing, then F (the island's flat seventh)
-#       and D; under it dark roots (G, F, E flat, D) where the tune has none
-#   the herders' call: the Island tune's first notes, G A B D, climbing on to F and left hanging, on cold brass
-#   jingle: a hit, G and F together; the pattern alone; the call
-#   1-8 the pattern and the drums, the call   9-16 call and answer across the valley: the Island tune's calls on brass
-#   from one side, its answers on strings from the other (both cold, over the dark roots)   17-24 the drums drop away:
-#   the pattern and the island's log drums in 3-3-2, a herder's horn calling from far off; the snare building back
-#   25-32 everything: the tune's call on low brass and men's voices, then its answer high on strings, the call across it
+#   the motor: straight eighths pounding on G (G G G G G G F F: the island's flat seventh), brass power chords
+#       punching on every off-beat, a kick on every beat; dark roots under it (G, E flat, F, D)
+#   the herders' call: the Island tune's first notes in the minor, G A B flat D, onto F, on high brass
+#   jingle: a hit, G and F together; the motor alone; the call
+#   1-8 the motor and the drums, the call   9-16 the Island tune's call and answer, in the minor, brass against
+#   strings across the valley   17-24 the off-beat chords drop out: the motor, the kick and the log drums, a choir
+#   swelling, building back   25-32 everything: the tune's call low on brass and men's voices, its answer high on
+#   strings, the call across it
 #   The talk: Yoon asks with the Island tune's own phrases; whatever it is answers low, leaning on F.
 # Usage: python3 battle_dread16.py country tubes marsh grass   (TALK=1 and/or FIERCE=1 for the other versions)
 import sys; sys.path.insert(0, '.')
@@ -187,49 +187,82 @@ MARSH_TALK = [
     ([(76, 1), (74, 1), (71, 1), (74, 1), (76, 4)], [(58, 1), (57, 1), (55, 2), (52, 4)]),       # E D B D E   Bb A G E
 ]
 
+def rock(S, t, b, bars, vol=1.0, snare=True, fills=True, double=False):
+    """Rock drums: kick on one and three (and the and of two), snare on two and four, shaker in sixteenths, a tom
+    fill every fourth bar. While talking: the shaker and a soft kick on one and three."""
+    bar = 4 * b
+    for k in range(bars):
+        at = t + k * bar
+        for j in range(16): S.add(at + j * b / 4, drum('shaker', (0.1 if j % 2 else 0.05) * vol * (0.6 if TALK else 1)), pan=0.35)
+        if TALK:
+            S.add(at, drum('kick', 0.12 * vol)); S.add(at + 2 * b, drum('kick', 0.08 * vol)); continue
+        for j in ((0, 1.5, 2, 3.5) if not FIERCE else (0, 0.75, 1.5, 2, 2.75, 3.5)): S.add(at + j * b, drum('kick', 0.24 * vol))
+        if snare:
+            for j in (1, 3): S.add(at + j * b, drum('snare', 0.36 * vol), pan=0.12)
+            if double or FIERCE:
+                for j in (1.75, 3.25): S.add(at + j * b, drum('snare', 0.12 * vol), pan=0.12)
+        if k % 2 == 0: S.add(at, drum('taiko', 0.18 * vol), pan=-0.15)
+        if fills and k % 4 == 3:
+            for i, kind in enumerate(('tomhi', 'tomhi', 'tom', 'tom', 'tomhi', 'tom', 'tom', 'tom')):
+                S.add(at + 2 * b + i * b / 4, drum(kind, (0.18 + 0.02 * i) * vol), pan=(-0.3, 0.3)[i % 2])
+
+GRIND = (0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6, 1, 0)            # sixteenths: E E F E ... E Bb F E
+
 def marsh():
     np.random.seed(2503)
-    b = 60 / 140; bar = 3.5 * b; INTRO = 2; BARS = 32               # bars of seven eighths
+    b = 60 / 140; bar = 4 * b; INTRO = 2; BARS = 32
     S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
     B = lambda n: t0 + (n - 1) * bar
-    pat = lambda t, roots, vol=1.0, **kw: pattern(S, t, b, roots, MRIFF, MACC, vol, **kw)
-    drm = lambda t, bars, vol=1.0, **kw: drums(S, t, b, bars, MACC, vol, **kw)
-    # the jingle (two bars of seven): a hit, E and B flat on the choir; the pattern alone; the call
+    def grind(t, roots, vol=1.0, brass_too=True):                   # the churning bass, held low brass and a drone
+        bv = 0.75 if TALK else 1.0
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for i, iv in enumerate(GRIND):
+                a = 1.0 if i % 4 == 0 else 0.6
+                S.add(at + i * b / 4, pluckbass(r - 12 + iv, b / 4 * 0.85, vol=0.085 * vol * a * bv))
+                if FIERCE and i % 2 == 0: S.add(at + i * b / 4, stab(r + 12 + iv, b / 4 * 0.7, vol=0.04 * vol * a), pan=(-0.3, 0.3)[i % 4 == 0])
+            S.add(at, strings(r, bar * 0.99, vol=0.03 * vol * (0.6 if TALK else 1)), pan=-0.2)
+            S.add(at, strings(r + 12, bar * 0.99, vol=0.03 * vol * (0.6 if TALK else 1)), pan=0.2)
+            if brass_too and not TALK:
+                S.add(at, brass(r, bar * 0.9, vol=0.08 * vol), pan=-0.1); S.add(at, brass(r + 7, bar * 0.9, vol=0.05 * vol), pan=0.1)
+                S.add(at + 3.5 * b, stab(r + 6 + 12, b * 0.4, vol=0.07 * vol), pan=0.25)       # the B flat, stabbed
+    chant = lambda t, notes, vol=1.0: line(S, t, b, notes, [(menchoir, -12, 0.2 * vol, -0.1), (menchoir, 0, 0.08 * vol, 0.2)], talk_vol=0)
+    # the jingle (two bars): a hit, E and B flat on the choir; the grind alone; the call
     if fight():
         S.add(0, drum('taiko', 0.6)); S.add(0, timpani(40, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
         for m in (40, 46): S.add(0, brass(m, 1.4, vol=0.12), pan=-0.1)
         for m in (52, 58): S.add(0, menchoir(m, 2.0, vol=0.07))
-        for j in range(12): S.add(bar + 2 * b + j * b / 8, drum('snare', 0.04 + 0.3 * (j / 11) ** 1.5), pan=0.12)
-    pat(2 * b, [52], 0.9, strings_too=False); pat(bar, [52], 1.0)
+        for j in range(16): S.add(bar + 2 * b + j * b / 8, drum('snare', 0.04 + 0.3 * (j / 15) ** 1.5), pan=0.12)
+    grind(bar, [52], 0.9, brass_too=False)
     call(S, bar, b, MCALL, 0.9)
-    # 1-8: the pattern and the drums; the call twice
-    A = [52, 52, 52, 52, 52, 52, 58, 58]
-    pat(B(1), A); drm(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A])
-    call(S, B(3) + b, b, MCALL); call(S, B(7), b, MCALL, 1.1)
-    # 9-16: darker roots; high strings shaking between B and B flat; the choir sings the B flat phrase slowly
+    # 1-8: the grind and the drums; the men's choir chants the tune low; the call
+    A = [52, 52, 52, 52, 48, 48, 52, 52]
+    grind(B(1), A); rock(S, B(1), b, 8); voices(S, B(1), bar, [r - 12 for r in A], 0.8)
+    chant(B(1), M1); call(S, B(4) + 2 * b, b, MCALL); call(S, B(8) + 2 * b, b, MCALL, 1.1)
+    # 9-16: darker roots; the brass take the B flat phrase; high strings shaking between E and F
     Bq = [52, 52, 48, 48, 50, 50, 46, 46]
-    pat(B(9), Bq); drm(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.1)
-    tremble(S, B(9), b, 7, notes=(83, 82))
-    line(S, B(9), b, [(m, d * 1.75) for m, d in M2], [(choir, 12, 0.07, 0.0)], talk_vol=0)
-    if fight(): S.add(B(15), cymbal(0.07, 2), pan=-0.3)
-    # 17-24: the drums drop away: the pattern alone in the reeds; the Hags' lullaby high above, watching
-    pat(B(17), [52] * 4, 0.85); pat(B(21), [52] * 4, 0.95)
-    drm(B(17), 4, 0.6, full=False); drm(B(21), 4, 0.8, full=False, build=True)
-    seq(S, LULL, b * 0.75, B(17), lambda m, d: flute(m + 24, d * 0.9, vol=0.07 * (0.7 if TALK else 1)), pan=0.5)
-    seq(S, LULL, b * 0.75, B(17), lambda m, d: bell(m + 24, max(d * 0.4, 0.4), vol=0.03), pan=0.6)
-    for k in (17, 21):
-        S.add(B(k), strings(64, 4 * bar * 0.98, vol=0.03), pan=-0.3); S.add(B(k), strings(70, 4 * bar * 0.98, vol=0.02), pan=0.3)
-    call(S, B(24), b, MCALL, 0.85)
-    # 25-32: everything: the Marsh tune low, then its B flat phrase high on strings; the call
-    Dq = [52, 52, 48, 52, 52, 50, 58, 52]
-    pat(B(25), Dq, 1.1); drm(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2)
-    line(S, B(25), b, M1 + M2, [(brass, -12, 0.22, -0.15), (menchoir, -24, 0.14, 0.15)])
-    line(S, B(25) + 16 * b, b, M2, [(strings, 12, 0.09, 0.2)])
-    tremble(S, B(29), b, 3, notes=(83, 82), vol=0.8)
-    call(S, B(25) + 24 * b, b, MCALL, 1.2)
-    T = MARSH_TALK
-    talk(S, B(1), b, T + [T[0], T[2], T[3]])                          # seven exchanges: 112 beats, the whole loop
-    finish(S, 'Battle_Salt_Marsh', t0, END, drive=4.6, gain=0.84, talk_gain=0.6, fierce_gain=1.12)
+    grind(B(9), Bq); rock(S, B(9), b, 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.0)
+    line(S, B(9), b, M2, [(brass, 0, 0.18, -0.15), (horn, -12, 0.12, 0.2)])
+    line(S, B(13), b, M2, [(brass, 12, 0.14, -0.15), (strings, 12, 0.07, 0.25)])
+    tremble(S, B(13), b, 4, notes=(88, 89))
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: thinner: the kick and the grind, the toms rolling, the tune's last phrase on the choir; building back
+    C = [52, 52, 50, 50, 48, 48, 46, 47]
+    grind(B(17), C, 0.9, brass_too=False); rock(S, B(17), b, 4, 0.8, snare=False); rock(S, B(21), b, 4, 0.9, snare=False)
+    if fight():
+        for k in range(4, 8):
+            for j in range(8): S.add(B(17 + k) + j * b / 2, drum('tom' if j % 2 else 'tomhi', 0.08 + 0.03 * k), pan=(-0.3, 0.3)[j % 2])
+        for j in range(16): S.add(B(24) + j * b / 4, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    chant(B(17), [(62, 1), (64, 1), (67, 1), (69, 1), (71, 1.5), (69, .5), (67, 2)] + [(64, 1), (62, 1), (59, 1), (62, 1), (64, 4)], 1.1)
+    chant(B(21), [(62, 1), (64, 1), (67, 1), (69, 1), (71, 1.5), (69, .5), (67, 2)] + [(64, 1), (62, 1), (59, 1), (62, 1), (64, 4)], 1.2)
+    # 25-32: everything, the snare doubled: the whole tune on brass and choir; the call
+    Dq = [52, 48, 52, 48, 50, 52, 46, 52]
+    grind(B(25), Dq, 1.1); rock(S, B(25), b, 8, 1.1, double=True); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2)
+    line(S, B(25), b, M1 + M2, [(brass, 0, 0.2, -0.15), (menchoir, -12, 0.14, 0.15), (strings, 12, 0.06, 0.3)])
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    call(S, B(29) + 2 * b, b, MCALL, 1.1); call(S, B(31), b, MCALL, 1.2)
+    talk(S, B(1), b, MARSH_TALK + MARSH_TALK)
+    finish(S, 'Battle_Salt_Marsh', t0, END, drive=4.6, gain=0.8, talk_gain=0.65, fierce_gain=1.04)
 
 # ------------------------------------------------------------------ the grasslands
 GRIFF = (0, 7, 12, 0, 7, 12, 10, 7)                                 # G D G' | G D G' | F' D   (the island's 3-3-2, galloping)
@@ -246,51 +279,81 @@ GRASS_TALK = [
     ([(67, 1), (65, 1), (62, 1), (65, 1), (67, 4)], [(50, 2), (53, 2), (55, 4)]),                # G F D F G   D F G
 ]
 
+GCALL_M = [(67, .5), (69, .5), (70, .5), (74, .5), (77, 2)]           # G A Bb D ... F: the call in the minor
+minor_g = lambda ph: [(70 if m == 71 else 82 if m == 83 else 75 if m == 76 else m, d) for m, d in ph]   # B, E to B flat, E flat
+
 def grass():
     np.random.seed(2504)
     b = 60 / 160; bar = 4 * b; INTRO = 2; BARS = 32
     S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
     B = lambda n: t0 + (n - 1) * bar
-    pat = lambda t, roots, vol=1.0, **kw: pattern(S, t, b, roots, GRIFF, GACC, vol, **kw)
-    drm = lambda t, bars, vol=1.0, **kw: drums(S, t, b, bars, GACC, vol, **kw)
+    MOTOR = (0, 0, 0, 0, 0, 0, -2, -2)                              # G G G G G G F F
+    def motor(t, roots, vol=1.0, punch=True):
+        e = b / 2; bv = 0.75 if TALK else 1.0
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for i, iv in enumerate(MOTOR):
+                a = 1.0 if i % 2 == 0 else 0.7
+                S.add(at + i * e, pluckbass(r - 12 + iv, e * 0.8, vol=0.09 * vol * a * bv))
+                if i % 2 == 0 and not TALK: S.add(at + i * e, stab(r + iv, e * 0.5, vol=0.05 * vol), pan=-0.25)
+                if punch and i % 2 == 1:                                # the off-beat power chords
+                    v = 0.1 * vol * (0.35 if TALK else 1)
+                    for m, p in ((r + 12, -0.2), (r + 19, 0.2)): S.add(at + i * e, stab(m, e * 0.55, vol=v), pan=p)
+                    if not TALK: S.add(at + i * e, brass(r + 12, e * 0.5, vol=0.07 * vol), pan=0.1)
+                    if FIERCE and not TALK: S.add(at + i * e, stab(r + 24, e * 0.5, vol=0.05 * vol), pan=0.35)
+    def drive4(t, bars, vol=1.0, snare=True):                       # a kick on every beat, snare on two and four
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(8): S.add(at + j * b / 2, drum('shaker', (0.1 if j % 2 else 0.06) * vol * (0.6 if TALK else 1)), pan=0.35)
+            if TALK:
+                S.add(at, drum('kick', 0.12 * vol)); S.add(at + 2 * b, drum('kick', 0.08 * vol)); continue
+            for j in range(4): S.add(at + j * b, drum('kick', 0.24 * vol))
+            if FIERCE:
+                for j in (1.5, 3.5): S.add(at + j * b, drum('kick', 0.16 * vol))
+            if snare:
+                for j in (1, 3): S.add(at + j * b, drum('snare', 0.36 * vol), pan=0.12)
+            if k % 2 == 0: S.add(at, drum('taiko', (0.22 if FIERCE else 0.16) * vol), pan=-0.15)
+            if k % 4 == 3:
+                for i in range(8): S.add(at + 2 * b + i * b / 4, drum('tomhi' if i < 4 else 'tom', (0.16 + 0.02 * i) * vol), pan=(-0.3, 0.3)[i % 2])
     def logs(t, bars, vol=1.0):                                     # the island's own drums, 3-3-2
         for k in range(bars):
             for j, kind in ((0, 'tom'), (1.5, 'log'), (3, 'tomhi')): S.add(t + k * bar + j * b, drum(kind, 0.2 * vol * (0.6 if TALK else 1)), pan=0.35)
-    # the jingle (two bars): a hit, G and F together; the pattern alone; the call
+    # the jingle (two bars): a hit, G and F together; the motor alone; the call
     if fight():
         S.add(0, drum('taiko', 0.6)); S.add(0, timpani(43, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
         for m in (43, 41, 55): S.add(0, brass(m, 1.4, vol=0.12), pan=-0.1)
         for m in (55, 53): S.add(0, menchoir(m, 2.0, vol=0.07))
         for j in range(16): S.add(bar + 2 * b + j * b / 8, drum('snare', 0.04 + 0.3 * (j / 15) ** 1.5), pan=0.12)
-    pat(2 * b, [43], 0.9, strings_too=False); pat(bar, [43], 1.0)
-    call(S, bar, b, GCALL, 0.9)
-    # 1-8: the pattern and the drums; the call twice
-    A = [43, 43, 43, 43, 41, 41, 43, 43]
-    pat(B(1), A); drm(B(1), 8); voices(S, B(1), bar, A)
-    call(S, B(4) + b, b, GCALL); call(S, B(8) + b, b, GCALL, 1.1)
-    # 9-16: call and answer across the valley, cold, over dark roots
-    Bq = [43, 43, 39, 39, 41, 41, 38, 38]
-    pat(B(9), Bq); drm(B(9), 8); voices(S, B(9), bar, Bq, 1.1)
+    motor(bar, [55], 0.9, punch=False)
+    call(S, bar, b, GCALL_M, 0.9)
+    # 1-8: the motor and the drums; the call
+    A = [55, 55, 55, 55, 51, 51, 53, 53]
+    motor(B(1), A); drive4(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A])
+    call(S, B(4) + b, b, GCALL_M); call(S, B(8) + b, b, GCALL_M, 1.1)
+    # 9-16: the Island tune's call and answer in the minor, brass against strings across the valley
+    Bq = [55, 55, 51, 51, 53, 53, 50, 50]
+    motor(B(9), Bq); drive4(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.1)
     for k, (ph, side) in enumerate(((CALL1, -1), (ANS1, 1), (CALL2, -1), (ANS2, 1))):
-        if side < 0: line(S, B(9 + 2 * k), b, ph, [(brass, 0, 0.16, -0.45), (horn, -12, 0.1, -0.3)], talk_vol=0)
-        else: line(S, B(9 + 2 * k), b, ph, [(strings, 12, 0.1, 0.45), (choir, 0, 0.05, 0.3)], talk_vol=0.03)
-    tremble(S, B(13), b, 4, notes=(86, 87), vol=0.8)
-    if fight(): S.add(B(15), cymbal(0.07, 2), pan=-0.3)
-    # 17-24: the drums drop away: the pattern and the log drums; a herder's horn far off; the snare builds back
-    pat(B(17), [43] * 4, 0.85); pat(B(21), [43] * 4, 0.95)
-    logs(B(17), 8); drm(B(17), 4, 0.5, full=False); drm(B(21), 4, 0.8, full=False, build=True)
-    for k in (18, 22): seq(S, CALL1[:5], b, B(k), lambda m, d: lowpass(horn(m, d * 0.9, vol=0.08), 1400) if isinstance(horn(m, 0.01), np.ndarray) else horn(m, d, vol=0.08), pan=-0.6)
-    for k in (17, 21):
-        S.add(B(k), strings(67, 4 * bar * 0.98, vol=0.028), pan=-0.3); S.add(B(k), strings(65, 4 * bar * 0.98, vol=0.022), pan=0.3)
-    call(S, B(24) + b, b, GCALL, 0.85)
+        if side < 0: line(S, B(9 + 2 * k), b, minor_g(ph), [(brass, 0, 0.2, -0.4), (horn, -12, 0.12, -0.3)], talk_vol=0)
+        else: line(S, B(9 + 2 * k), b, minor_g(ph), [(strings, 12, 0.1, 0.4), (choir, 0, 0.06, 0.3)], talk_vol=0.03)
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: the off-beat chords drop out: the motor, the kick and the log drums, a choir swelling; building back
+    C = [55, 55, 51, 51, 53, 53, 50, 50]
+    motor(B(17), C, 0.9, punch=False); drive4(B(17), 4, 0.8, snare=False); drive4(B(21), 4, 0.9, snare=False); logs(B(17), 8)
+    for k in (17, 19, 21, 23):
+        for m in (55, 62): S.add(B(k), menchoir(m + (k - 17) // 2, 2 * bar * 0.98, vol=0.05 + 0.01 * (k - 17) / 2), pan=0.1)
+    if fight():
+        for j in range(16): S.add(B(24) + j * b / 4, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    call(S, B(20) + b, b, GCALL_M, 0.8, 12)
     # 25-32: everything: the call low on brass and men's voices, the answer high on strings; the call across it
-    Dq = [43, 41, 43, 39, 43, 41, 38, 43]
-    pat(B(25), Dq, 1.1); drm(B(25), 8, 1.1); logs(B(25), 8, 0.7); voices(S, B(25), bar, Dq, 1.2)
-    line(S, B(25), b, CALL1 + ANS2, [(brass, -12, 0.22, -0.15), (menchoir, -24, 0.14, 0.15)])
-    line(S, B(29), b, CALL2 + ANS2, [(strings, 12, 0.09, 0.2)])
-    call(S, B(28) + b, b, GCALL, 1.0); call(S, B(32) + b, b, GCALL, 1.2)
+    Dq = [55, 53, 55, 51, 55, 53, 50, 55]
+    motor(B(25), Dq, 1.1); drive4(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2)
+    line(S, B(25), b, minor_g(CALL1 + ANS2), [(brass, 0, 0.2, -0.15), (menchoir, -12, 0.14, 0.15)])
+    line(S, B(29), b, minor_g(CALL2 + ANS2), [(strings, 12, 0.09, 0.2), (brass, 12, 0.08, -0.2)])
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    call(S, B(28) + b, b, GCALL_M, 1.0); call(S, B(32) + b, b, GCALL_M, 1.2)
     talk(S, B(1), b, GRASS_TALK + GRASS_TALK)
-    finish(S, 'Battle_Grasslands', t0, END, drive=4.6, gain=0.9, talk_gain=0.72)
+    finish(S, 'Battle_Grasslands', t0, END, drive=4.6, gain=0.8, talk_gain=0.76, fierce_gain=1.04)
 
 ALL = dict(country=country, tubes=tubes, marsh=marsh, grass=grass)
 if __name__ == '__main__':
