@@ -141,6 +141,6 @@ def country():
     roll(S, B(28) + 2 * b, 2, b, 0.06, 0.42)
     finish(S, 'Battle_Lava_Tube_Country', t0, END)
 
-ALL = dict(tubes=tubes)          # country() is the old Battle_Lava_Tube_Country, replaced by battle_dread16.py
+ALL = dict()          # tubes() and country() are the old battle themes, replaced by battle_dread16.py
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

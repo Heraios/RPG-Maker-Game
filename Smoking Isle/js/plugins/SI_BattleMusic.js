@@ -24,7 +24,7 @@
  * @param Talk Versions
  * @desc Battle tracks that have a Talk version (the same name with _Talk on the
  * end). While the party talks, the music switches to it at the same spot.
- * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country
+ * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country, Battle_Lava_Tubes, Miniboss_Lava_Tubes
  *
  * @param Talk Fade
  * @desc Seconds for the switch between the battle music and its Talk version.

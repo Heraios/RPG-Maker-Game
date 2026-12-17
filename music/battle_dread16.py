@@ -14,7 +14,19 @@
 #   cave melody rises on low brass and men's voices, then high on strings with Yoon's call cutting across it
 #   The talk: Yoon asks with their own call, ending on the wrong note like a question; the enemy answers low, leaning
 #   on E flat. Four exchanges, then again.
-# Usage: python3 battle_dread16.py country   (TALK=1 and/or FIERCE=1 for the other versions)
+#
+# The lava tubes (Lava_Tubes is D at 60; this is at 120, heavier and slower than the country above): Battle_Lava_Tubes
+#   the pattern: the cave's heartbeat, lub-dub on the first two eighths, then the octave and E flat pressing down onto D
+#       and sliding under it to C sharp (D double harmonic: beautiful and wrong); the heartbeat on taiko under it all
+#   the cave call: the Children of the Caves' melody's first bar (A B flat F sharp E flat D) on cold brass
+#   jingle: the heart beating alone, faster, with D and E flat on the men's choir; then the pattern, the cave call
+#   1-8 the pattern, the heart and the drums, the cave call   9-16 darker roots (B flat, C sharp); high strings shaking
+#   between E flat and D; the choir sings the melody's second bar slowly   17-24 the drums drop away: the heart and
+#   the pattern alone, water dripping in the dark, the snare building back   25-32 everything: the whole cave melody on
+#   low brass and men's voices, then high strings, Yoon's four notes (D F A G sharp: the ghost woke here) stabbed
+#   between its phrases
+#   The talk: Yoon asks up through the cave's scale; the cave answers low, on A and B flat, E flat and C sharp.
+# Usage: python3 battle_dread16.py country tubes   (TALK=1 and/or FIERCE=1 for the other versions)
 import sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
@@ -76,6 +88,69 @@ def country():
     talk(S, B(1), b, COUNTRY_TALK + COUNTRY_TALK)
     finish(S, 'Battle_Lava_Tube_Country', t0, END, drive=4.6)
 
-ALL = dict(country=country)
+# ------------------------------------------------------------------ the lava tubes
+TRIFF = (0, 0, None, 12, 1, 12, 0, -1)                              # D D - D' Eb D' D C#  (lub-dub, then pressing)
+TACC = (1, 1, 0, 0, 1, 0, 0, 0)
+CAVE = [(81, 1.5), (82, .5), (78, 1), (75, 1), (74, 4)]             # A Bb F# Eb D: the Children of the Caves' first bar
+CAVE2 = [(74, 1), (75, 1), (78, 1), (79, 1), (81, 2), (78, 2)]
+TUBES_TALK = [
+    ([(74, 1), (75, 1), (78, 1), (81, 5)], [(45, 2), (46, 1), (45, 1), (50, 4)]),                # D Eb F# A?   A Bb A D
+    ([(81, 1), (82, 1), (81, 1), (78, 1), (75, 4)], [(51, 1), (50, 1), (51, 2), (49, 4)]),       # A Bb A F# Eb  Eb D Eb C#
+    ([(78, 1), (81, 1), (86, 1), (85, 5)], [(50, 2), (51, 2), (50, 4)]),                         # F# A D C#?   D Eb D
+    ([(86, 1), (85, 1), (82, 1), (81, 1), (78, 4)], [(45, 1), (46, 1), (49, 2), (50, 4)]),       # D C# Bb A F#  A Bb C# D
+]
+
+def tubes():
+    np.random.seed(2502)
+    b = 60 / 120; bar = 4 * b; INTRO = 2; BARS = 32
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    pat = lambda t, roots, vol=1.0, **kw: pattern(S, t, b, roots, TRIFF, TACC, vol, **kw)
+    drm = lambda t, bars, vol=1.0, **kw: drums(S, t, b, bars, TACC, vol, **kw)
+    def heart(t, bars, vol=1.0):                                    # the cave's heart: lub-dub every bar (softer while talking)
+        v = vol * (0.55 if TALK else 1)
+        for k in range(bars):
+            S.add(t + k * bar, drum('taiko', 0.26 * v), pan=-0.1); S.add(t + k * bar + 0.5 * b, drum('taiko', 0.16 * v), pan=-0.1)
+            S.add(t + k * bar, timpani(38, 0.12 * v))
+    # the jingle (two bars): the heart alone and quickening, D and E flat on the choir; then the pattern and the cave call
+    if fight():
+        S.add(0, drum('taiko', 0.6)); S.add(0, timpani(38, 0.4)); S.add(0, cymbal(0.07, 2.5), pan=0.2)
+        for m in (50, 51): S.add(0, menchoir(m, 3.0, vol=0.08))
+        for i in range(4): S.add(i * b * 0.75 + 0.5 * b, drum('taiko', 0.2 + 0.05 * i), pan=-0.1)
+        for j in range(8): S.add(bar + 3 * b + j * b / 8, drum('snare', 0.05 + 0.3 * (j / 7) ** 1.5), pan=0.12)
+    heart(bar, 1); pat(bar, [50], 0.9)
+    call(S, bar, b, [(81, .5), (82, .5), (78, .5), (75, .5), (74, 2)], 0.9)
+    # 1-8: the pattern, the heart, the drums; the cave call twice
+    A = [50, 50, 50, 50, 51, 51, 50, 50]
+    pat(B(1), A); drm(B(1), 8); heart(B(1), 8); voices(S, B(1), bar, A)
+    call(S, B(3), b, CAVE); call(S, B(7), b, CAVE, 1.1)
+    # 9-16: darker roots; high strings shaking between E flat and D; the choir sings the second bar slowly
+    Bq = [50, 50, 46, 46, 49, 49, 51, 51]
+    pat(B(9), Bq); drm(B(9), 8); heart(B(9), 8, 0.9); voices(S, B(9), bar, Bq, 1.1)
+    tremble(S, B(9), b, 8, notes=(87, 86))
+    for k in (9, 13): line(S, B(k), b, [(m, d * 2) for m, d in CAVE2], [(choir, 0, 0.07, 0.0)], talk_vol=0)
+    call(S, B(16), b, CAVE[:2] + [(78, 2)], 0.8)
+    if fight(): S.add(B(15), cymbal(0.07, 2), pan=-0.3)
+    # 17-24: the drums drop away: the heart and the pattern alone, water dripping, the snare building back
+    pat(B(17), [50] * 4, 0.85); pat(B(21), [50] * 4, 0.95)
+    heart(B(17), 8, 1.1)
+    drm(B(17), 4, 0.6, full=False); drm(B(21), 4, 0.8, full=False, build=True)
+    for i in range(14):                                               # drips: high, irregular, echoing
+        at = B(17) + np.random.uniform(0, 8 * bar); m = int(np.random.choice([86, 89, 93, 94, 98]))
+        S.add(at, kalimba(m, 0.6, vol=0.05), pan=float(np.random.uniform(-0.6, 0.6)))
+    for k in (17, 21):
+        S.add(B(k), strings(62, 4 * bar * 0.98, vol=0.03), pan=-0.3); S.add(B(k), strings(63, 4 * bar * 0.98, vol=0.022), pan=0.3)
+    call(S, B(20), b, CAVE, 0.7, 12); call(S, B(24), b, CAVE, 0.85)
+    # 25-32: everything: the whole cave melody low, then high; Yoon's four notes stabbed between its phrases
+    Dq = [50, 51, 50, 49, 50, 51, 46, 49]
+    pat(B(25), Dq, 1.1); drm(B(25), 8, 1.1); heart(B(25), 8, 1.1); voices(S, B(25), bar, Dq, 1.2)
+    line(S, B(25), b, CAVE + CAVE2, [(brass, -12, 0.22, -0.15), (menchoir, -24, 0.14, 0.15)])
+    line(S, B(29), b, CAVE + CAVE2, [(strings, 0, 0.09, 0.2)])
+    tremble(S, B(29), b, 4, notes=(87, 86), vol=0.8)
+    call(S, B(28) + 2 * b, b, YCALL, 1.0); call(S, B(32) + 2 * b, b, YCALL, 1.2)
+    talk(S, B(1), b, TUBES_TALK + TUBES_TALK)
+    finish(S, 'Battle_Lava_Tubes', t0, END, drive=4.6, gain=0.87, talk_gain=0.7)
+
+ALL = dict(country=country, tubes=tubes)
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()
