@@ -159,6 +159,8 @@ module.exports = {
             out.tracks = M.talkTracks.map(n => n + '_Talk');
             const areas = Object.keys(M.areas).map(k => M.areas[k]).filter((v, i, a) => a.indexOf(v) === i);
             out.noTalk = areas.concat(areas.map(n => n.replace(/^Battle_/, 'Miniboss_'))).filter(n => M.talkTracks.indexOf(n) < 0).join(', ');
+            const bosses = Object.keys(M.bosses).map(k => M.bosses[k]).filter(n => /^(Boss_|Battle_)/.test(n));
+            out.bossNoTalk = bosses.filter((v, i, a) => a.indexOf(v) === i && M.talkTracks.indexOf(v) < 0).join(', ');
             return out;
         });
         t.eq(r.prepared, 'load Battle_Lava_Tube_Country_Talk', 'the Talk version is loaded (silent) as the fight starts');
@@ -170,6 +172,7 @@ module.exports = {
         t.eq(r.loaded, 'talk play 42.5, talk in 0.8, main out 0.8', '...and switches in as soon as it is ready');
         t.ok(r.lash, 'an enemy lashing out brings the full music back');
         t.eq(r.noTalk, '', 'every area battle theme and its miniboss version has a Talk version');
+        t.eq(r.bossNoTalk, '', 'every boss theme (and the Seafarers\' battle theme) has a Talk version');
         const bgmDir = path.join(__dirname, '..', '..', 'Smoking Isle', 'audio', 'bgm');
         const missing = [];
         r.tracks.forEach(n => ['.ogg', '.m4a'].forEach(x => { if (!fs.existsSync(path.join(bgmDir, n + x))) missing.push(n + x); }));

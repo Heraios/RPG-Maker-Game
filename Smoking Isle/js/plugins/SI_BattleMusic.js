@@ -24,7 +24,7 @@
  * @param Talk Versions
  * @desc Battle tracks that have a Talk version (the same name with _Talk on the
  * end). While the party talks, the music switches to it at the same spot.
- * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country, Battle_Lava_Tubes, Miniboss_Lava_Tubes, Battle_Salt_Marsh, Miniboss_Salt_Marsh, Battle_Grasslands, Miniboss_Grasslands, Battle_Laurel_Forest, Miniboss_Laurel_Forest, Battle_Highlands, Miniboss_Highlands, Battle_Shore, Miniboss_Shore, Battle_Sea_Cliffs, Miniboss_Sea_Cliffs, Battle_Volcanic_Desert, Miniboss_Volcanic_Desert, Battle_Snowy_Peak, Miniboss_Snowy_Peak, Battle_Crater_Lake, Miniboss_Crater_Lake
+ * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country, Battle_Lava_Tubes, Miniboss_Lava_Tubes, Battle_Salt_Marsh, Miniboss_Salt_Marsh, Battle_Grasslands, Miniboss_Grasslands, Battle_Laurel_Forest, Miniboss_Laurel_Forest, Battle_Highlands, Miniboss_Highlands, Battle_Shore, Miniboss_Shore, Battle_Sea_Cliffs, Miniboss_Sea_Cliffs, Battle_Volcanic_Desert, Miniboss_Volcanic_Desert, Battle_Snowy_Peak, Miniboss_Snowy_Peak, Battle_Crater_Lake, Miniboss_Crater_Lake, Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods, Battle_Seafarers
  *
  * @param Talk Fade
  * @desc Seconds for the switch between the battle music and its Talk version.
@@ -76,8 +76,8 @@
  *      (Salt_Marsh, or Salt_Marsh_Night), the fight plays Battle_Salt_Marsh:
  *      the same tune and key, so the battle grows out of the place.
  *      A miniboss plays the area's fiercer version instead (Miniboss_Salt_Marsh):
- *      the same theme, a semitone higher and a little faster, the war drums
- *      pounding on every beat, the tune doubled on bright brass. A fight is a
+ *      the same theme, a semitone higher and a little faster, the drums
+ *      busier, the pattern and the calls doubled an octave up. A fight is a
  *      miniboss if its troop is in Miniboss Troops, or any enemy in it has
  *      <Miniboss> in its note box.
  *   6. Otherwise the first Kind Music rule that matches any enemy in the
@@ -101,8 +101,8 @@
  * time anyone uses Talk, the battle music fades into it at the same spot, as if
  * the band had stopped playing; it stays while the talk is peaceful, across
  * turns. When anyone is hurt (the party hits an enemy, an enemy attacks or
- * lashes out), the full music comes back in at the same spot. Bosses and
- * minibosses work the same way, if their track is listed.
+ * lashes out), the full music comes back in at the same spot. Bosses,
+ * minibosses and the Seafarers work the same way, if their track is listed.
  *
  * Script call: SmokingIsle.BattleMusic.choose()  the track the current troop
  *              would get (for checking).

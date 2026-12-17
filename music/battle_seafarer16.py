@@ -1,4 +1,7 @@
-import sys; sys.path.insert(0, '.')
+# The OLD version, replaced by boss_dread16.py (seafarers). Kept for reference; it won't run without OLD=1, so it can't
+# overwrite the new one.
+import os, sys; sys.path.insert(0, '.')
+if os.environ.get('OLD') != '1': sys.exit('this is the old version: run python3 boss_dread16.py seafarers instead')
 import numpy as np
 from synth16 import *
 np.random.seed(101)

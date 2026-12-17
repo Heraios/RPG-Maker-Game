@@ -142,6 +142,6 @@ def lady():
     for i in range(16): S.add(B(28) + i * b / 4, timpani(41, 0.08 + 0.03 * i))
     finish(S, 'Boss_Lady_Woods', t0, END, drive=2.6)
 
-ALL = dict(daughter=daughter, lady=lady)
+ALL = dict()          # daughter() and lady() are the old boss themes, replaced by boss_dread16.py
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

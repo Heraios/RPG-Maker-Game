@@ -20,7 +20,7 @@ SONGS = {
     'Salt_Marsh':       ('salt_marsh16.py', None, 60 / 70, 4, 4),
     'Mansehare':        ('mansehare16.py', None, 60 / 96, 4, 4),
     'Aguerekeu':        ('aguerekeu16.py', None, 60 / 96, 4, 4),
-    'Boss_Parl':        ('boss_parl16.py', None, 60 / 112, 4, 3),         # 12/8: a beat is a dotted quarter
+    'Boss_Parl':        ('boss_dread16.py', 'parl', 60 / 112, 4, 3),         # 12/8: a beat is a dotted quarter
     'Hag_Roost':        ('hag_roost16.py', None, 60 / 66, 3, 4),
     'Zonfahare_Inside': ('inside16.py', 'zonfahare', 60 / 84, 4, 4),
     'Mansehare_Inside': ('inside16.py', 'mansehare', 60 / 84, 4, 4),
@@ -76,8 +76,8 @@ SONGS = {
     'Childrens_Garden': ('forest_homes16.py', 'garden', 60 / 80, 4, 4),
     'Boars_Wallow':     ('forest_homes16.py', 'wallow', 60 / 100, 4, 4),
     'Owl_Towers':       ('forest_homes16.py', 'owls', 60 / 84, 4, 4),
-    'Boss_Daughter_Wells': ('bosses16.py', 'daughter', 60 / 156, 3, 4),
-    'Boss_Lady_Woods':  ('bosses16.py', 'lady', 60 / 144, 4, 4),
+    'Boss_Daughter_Wells': ('boss_dread16.py', 'daughter', 60 / 156, 3, 4),
+    'Boss_Lady_Woods':  ('boss_dread16.py', 'lady', 60 / 144, 4, 4),
     'Lava_Tube_Country': ('lava_country16.py', 'day', 60 / 72, 4, 4),
     'Lava_Tube_Country_Night': ('lava_country16.py', 'night', 60 / 60, 4, 4),
     'Raft':             ('vehicles16.py', 'raft', 60 / 76, 4, 4),
@@ -123,8 +123,8 @@ SONGS = {
     'Meneswa':          ('meneswa16.py', None, 60 / 66, 3, 4),
     'Battle_Wild':      ('battle_wild16.py', None, 60 / 150, 4, 4),
     'Battle_Spirits':   ('battle_spirits16.py', None, 60 / 264, 7, 4),     # 7/8: one BeepBox beat = an eighth
-    'Battle_Seafarers': ('battle_seafarer16.py', None, 60 / 156, 4, 4),
-    'Boss_Great_Boar':  ('boss_great_boar16.py', None, 60 / 160, 4, 4),
+    'Battle_Seafarers': ('boss_dread16.py', 'seafarers', 60 / 156, 4, 4),
+    'Boss_Great_Boar':  ('boss_dread16.py', 'boar', 60 / 160, 4, 4),
     'Battle_Salt_Marsh': ('battle_dread16.py', 'marsh', 60 / 140, 4, 4),
     'Battle_Lava_Tubes': ('battle_dread16.py', 'tubes', 60 / 120, 4, 4),
     'Battle_Lava_Tube_Country': ('battle_dread16.py', 'country', 60 / 144, 4, 4),
