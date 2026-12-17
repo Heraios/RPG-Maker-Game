@@ -21,6 +21,15 @@
  * Idekeu > Highlands shares Battle_Highlands. Night versions count too.
  * @default Salt_Marsh, Lava_Tubes, Lava_Tube_Country, Grasslands, Laurel_Forest, Alpine_Forest > Highlands, Idekeu > Highlands, Chafakeu > Highlands, Snowy_Peak, Beach > Shore, Sea_Cliffs, Volcanic_Desert, Crater_Lake
  *
+ * @param Talk Versions
+ * @desc Battle tracks that have a Talk version (the same name with _Talk on the
+ * end). While the party talks, the music switches to it at the same spot.
+ * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country
+ *
+ * @param Talk Fade
+ * @desc Seconds for the switch between the battle music and its Talk version.
+ * @default 0.8
+ *
  * @param Faction Music
  * @desc Enemies whose music beats the area's (an army, not part of a place).
  * Same form as Kind Music.
@@ -85,6 +94,16 @@
  * minibosses on the full one.
  * Volume and pitch are the database battle music's own.
  *
+ * Talking: a battle track listed in Talk Versions has a Talk version
+ * (Battle_Lava_Tube_Country_Talk): the same music with the band holding its
+ * breath (the drums and brass out, the pattern still going underneath) and a
+ * conversation over it. It is loaded, silent, as the fight starts. The first
+ * time anyone uses Talk, the battle music fades into it at the same spot, as if
+ * the band had stopped playing; it stays while the talk is peaceful, across
+ * turns. When anyone is hurt (the party hits an enemy, an enemy attacks or
+ * lashes out), the full music comes back in at the same spot. Bosses and
+ * minibosses work the same way, if their track is listed.
+ *
  * Script call: SmokingIsle.BattleMusic.choose()  the track the current troop
  *              would get (for checking).
  */
@@ -119,6 +138,9 @@ SmokingIsle.BattleMusic = SmokingIsle.BattleMusic || {};
         if (bits[0]) $.areas[bits[0]] = 'Battle_' + (bits[1] || bits[0]);
     });
     $.minibosses = String(params['Miniboss Troops'] || '').split(/[\s,]+/).filter(Boolean).map(Number);
+    $.talkTracks = String(params['Talk Versions'] || '').split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+    $.talkFade = Number(params['Talk Fade'] || 0.8);
+    $.talk = null;                                        // { base, name, buffer, on }: the Talk version of this fight's music
     $.muteStart = String(params['Mute Start Sound'] || 'true') === 'true';
     $.onContact = String(params['Start On Contact'] || 'true') === 'true';
     $.fieldFade = Number(params['Field Fade'] || 0);
@@ -176,9 +198,90 @@ SmokingIsle.BattleMusic = SmokingIsle.BattleMusic || {};
     var _BattleManager_playBattleBgm = BattleManager.playBattleBgm;
     BattleManager.playBattleBgm = function() {
         var base = $gameSystem.battleBgm(), name = $.choose();
-        if (!name || name === base.name) return _BattleManager_playBattleBgm.call(this);
-        AudioManager.playBgm({ name: name, volume: base.volume, pitch: base.pitch, pan: base.pan });
-        AudioManager.stopBgs();
+        if (!name || name === base.name) _BattleManager_playBattleBgm.call(this);
+        else {
+            AudioManager.playBgm({ name: name, volume: base.volume, pitch: base.pitch, pan: base.pan });
+            AudioManager.stopBgs();
+        }
+        $.prepareTalk();
+    };
+
+    //-------------------------------------------------------------------------
+    // Talking: the battle track's Talk version, switched to at the same spot
+    //-------------------------------------------------------------------------
+    $.talkName = function(name) { return name && $.talkTracks.indexOf(name) >= 0 ? name + '_Talk' : null; };
+
+    // When the battle track starts: load its Talk version (silent, not playing), so the switch is instant.
+    $.prepareTalk = function() {
+        var bgm = AudioManager._currentBgm, name = bgm && $.talkName(bgm.name);
+        if ($.talk && bgm && $.talk.base === bgm.name) return;
+        $.dropTalk();
+        if (name) $.talk = { base: bgm.name, name: name, buffer: AudioManager.createBuffer('bgm', name), on: false };
+    };
+
+    // Someone talks: the battle music fades into its Talk version at the same spot.
+    $.startTalk = function() {
+        var t = $.talk, bgm = AudioManager._currentBgm, main = AudioManager._bgmBuffer;
+        if (!t || t.on || !bgm || !main || bgm.name !== t.base) return;
+        t.on = true;
+        var go = function() {
+            if (!t.on || $.talk !== t || !AudioManager._bgmBuffer) return;
+            AudioManager.updateBufferParameters(t.buffer, AudioManager._bgmVolume, bgm);
+            t.buffer.play(true, AudioManager._bgmBuffer.seek());
+            t.buffer.fadeIn($.talkFade);
+            AudioManager._bgmBuffer.fadeOut($.talkFade);
+        };
+        if (t.buffer.isReady()) go(); else t.buffer.addLoadListener(go);
+    };
+
+    // Someone is hurt: the full battle music comes back in at the same spot.
+    $.stopTalk = function() {
+        var t = $.talk, bgm = AudioManager._currentBgm, main = AudioManager._bgmBuffer;
+        if (!t || !t.on) return;
+        t.on = false;
+        t.buffer.fadeOut($.talkFade);
+        setTimeout(function() { if (!t.on) t.buffer.stop(); }, $.talkFade * 1000 + 50);
+        if (main && bgm && bgm.name === t.base) main.fadeIn($.talkFade);
+    };
+
+    // The fight is over (or its music changed): the Talk version goes.
+    $.dropTalk = function() {
+        if ($.talk) $.talk.buffer.stop();
+        $.talk = null;
+    };
+
+    var _Game_Action_applyTalk = Game_Action.prototype.applyTalk;
+    if (_Game_Action_applyTalk) Game_Action.prototype.applyTalk = function(enemy) {
+        _Game_Action_applyTalk.call(this, enemy);
+        if ($gameParty.inBattle()) $.startTalk();
+    };
+
+    var _Game_Action_apply = Game_Action.prototype.apply;
+    Game_Action.prototype.apply = function(target) {
+        _Game_Action_apply.call(this, target);
+        var subject = this.subject();
+        if ($.talk && $.talk.on && subject && target.result().hpDamage > 0 && subject.isActor() !== target.isActor()) $.stopTalk();
+    };
+
+    if (SmokingIsle.Talk && SmokingIsle.Talk.lashOut) {
+        var _lashOut = SmokingIsle.Talk.lashOut;
+        SmokingIsle.Talk.lashOut = function() {
+            var r = _lashOut.apply(this, arguments);
+            $.stopTalk();
+            return r;
+        };
+    }
+
+    var _BattleManager_endBattle = BattleManager.endBattle;
+    BattleManager.endBattle = function(result) {
+        $.dropTalk();
+        _BattleManager_endBattle.call(this, result);
+    };
+
+    var _BattleManager_playDefeatMe = BattleManager.playDefeatMe;
+    BattleManager.playDefeatMe = function() {
+        $.dropTalk();
+        _BattleManager_playDefeatMe.call(this);
     };
 
     // Leaving the field: fade the field music out (rather than stop it dead) and start the battle track at once.
@@ -210,6 +313,7 @@ SmokingIsle.BattleMusic = SmokingIsle.BattleMusic || {};
 
     var _BattleManager_playVictoryMe = BattleManager.playVictoryMe;
     BattleManager.playVictoryMe = function() {
+        $.dropTalk();
         var me = $.victoryMe();
         if (me === $gameSystem.victoryMe()) return _BattleManager_playVictoryMe.call(this);
         AudioManager.playMe(me);

@@ -130,4 +130,46 @@ module.exports = {
         r.areas.forEach(n => [n, n.replace(/^Battle_/, 'Miniboss_')].forEach(m => ['.ogg', '.m4a'].forEach(x => { if (!fs.existsSync(path.join(bgmDir, m + x))) missing.push(m + x); })));
         t.eq(missing.join(', '), '', 'every area battle theme and its miniboss version is in audio/bgm (.ogg and .m4a)');
     },
+    'talking switches to the Talk version at the same spot': async (h, t) => {
+        await h.newGame();
+        const r = await h.eval(() => {
+            const M = SmokingIsle.BattleMusic, AM = AudioManager, out = {}, log = [];
+            const fake = tag => ({ tag, ready: true, isReady() { return this.ready; }, seek: () => 42.5,
+                play: (loop, at) => log.push(tag + ' play ' + at), fadeIn: d => log.push(tag + ' in ' + d),
+                fadeOut: d => log.push(tag + ' out ' + d), stop: () => log.push(tag + ' stop'),
+                addLoadListener(f) { this.wait = f; } });
+            const keep = { create: AM.createBuffer, buf: AM._bgmBuffer, cur: AM._currentBgm, params: AM.updateBufferParameters };
+            AM.createBuffer = (folder, name) => { log.push('load ' + name); return fake('talk'); };
+            AM.updateBufferParameters = () => {};
+            AM._bgmBuffer = fake('main');
+            AM._currentBgm = { name: 'Battle_Lava_Tube_Country', volume: 90, pitch: 100, pan: 0 };
+            M.prepareTalk(); out.prepared = log.splice(0).join(', ');
+            M.startTalk(); M.startTalk(); out.start = log.splice(0).join(', ');
+            M.stopTalk(); out.stop = log.splice(0).join(', ');
+            M.startTalk(); log.splice(0);
+            M.dropTalk(); out.drop = log.splice(0).join(', ') + ' ' + M.talk;
+            AM._currentBgm = { name: 'Battle_Wild', volume: 90, pitch: 100, pan: 0 };
+            M.prepareTalk(); M.startTalk(); out.none = log.splice(0).join(', ') + ' ' + M.talk;
+            AM._currentBgm = { name: 'Miniboss_Lava_Tube_Country', volume: 90, pitch: 100, pan: 0 };
+            M.prepareTalk(); M.talk.buffer.ready = false; M.startTalk(); out.waiting = log.splice(0).join(', ');
+            M.talk.buffer.ready = true; M.talk.buffer.wait(); out.loaded = log.splice(0).join(', ');
+            out.lash = SmokingIsle.Talk.lashOut.toString().indexOf('stopTalk') >= 0;
+            M.dropTalk(); log.splice(0);
+            AM.createBuffer = keep.create; AM._bgmBuffer = keep.buf; AM._currentBgm = keep.cur; AM.updateBufferParameters = keep.params;
+            out.tracks = M.talkTracks.map(n => n + '_Talk');
+            return out;
+        });
+        t.eq(r.prepared, 'load Battle_Lava_Tube_Country_Talk', 'the Talk version is loaded (silent) as the fight starts');
+        t.eq(r.start, 'talk play 42.5, talk in 0.8, main out 0.8', 'talking fades into the Talk version at the same spot, once');
+        t.eq(r.stop, 'talk out 0.8, main in 0.8', 'when someone is hurt, the full music fades back in');
+        t.eq(r.drop, 'talk stop null', 'the end of the fight drops the Talk version');
+        t.eq(r.none, ' null', 'a battle track with no Talk version just keeps playing');
+        t.eq(r.waiting, 'load Miniboss_Lava_Tube_Country_Talk', 'a Talk version still loading waits...');
+        t.eq(r.loaded, 'talk play 42.5, talk in 0.8, main out 0.8', '...and switches in as soon as it is ready');
+        t.ok(r.lash, 'an enemy lashing out brings the full music back');
+        const bgmDir = path.join(__dirname, '..', '..', 'Smoking Isle', 'audio', 'bgm');
+        const missing = [];
+        r.tracks.forEach(n => ['.ogg', '.m4a'].forEach(x => { if (!fs.existsSync(path.join(bgmDir, n + x))) missing.push(n + x); }));
+        t.eq(missing.join(', '), '', 'every Talk version is in audio/bgm (.ogg and .m4a)');
+    },
 };

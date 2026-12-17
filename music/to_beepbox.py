@@ -127,7 +127,7 @@ SONGS = {
     'Boss_Great_Boar':  ('boss_great_boar16.py', None, 60 / 160, 4, 4),
     'Battle_Salt_Marsh': ('battle_salt_marsh16.py', None, 60 / 140, 4, 4),
     'Battle_Lava_Tubes': ('battle_lava16.py', 'tubes', 60 / 120, 4, 4),
-    'Battle_Lava_Tube_Country': ('battle_lava16.py', 'country', 60 / 144, 4, 4),
+    'Battle_Lava_Tube_Country': ('battle_dread16.py', 'country', 60 / 144, 4, 4),
     'Battle_Grasslands': ('battle_wilds16.py', 'grass', 60 / 160, 4, 4),
     'Battle_Laurel_Forest': ('battle_wilds16.py', 'laurel', 60 / 176, 4, 4),
     'Battle_Highlands': ('battle_heights16.py', 'highlands', 60 / 132, 4, 4),

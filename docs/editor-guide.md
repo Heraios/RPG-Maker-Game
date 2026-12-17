@@ -635,6 +635,13 @@ plugin's *Miniboss Troops* parameter (for a troop of ordinary enemies that's tou
 ends on the full victory jingle. Only areas with their own battle theme have a fiercer version; anywhere else a
 miniboss plays the usual music.
 
+**Talk music.** Some battle tracks have a Talk version (Battle_Lava_Tube_Country_Talk and so on): the same music
+with the band holding its breath, and a conversation over it. The first time anyone uses Talk in a fight, the music
+fades into the Talk version at the same spot; it stays while the talk is peaceful, and the full music comes back the
+moment anyone is hurt (the party hits an enemy, an enemy attacks or lashes out). Nothing to set up per fight: the
+**SI_BattleMusic** plugin's *Talk Versions* parameter lists the tracks that have one, and new ones get added there
+as they're made.
+
 Bosses whose defeat matters to the story (the Great Boar's flesh, the Daughter freed, Parl's fate) need
 the story to continue in the event's commands **after** Battle Processing.
 

@@ -171,6 +171,15 @@ sections, a key lift near the end of the loop. Shared parts are in `music/battle
   higher and faster, the war drums pounding, the tune doubled on bright brass. Minibosses are marked with `<Miniboss>` in
   an enemy's note or in SI_BattleMusic's *Miniboss Troops*.
   rebuilt on Pada's tune (melody first: the riff-based version didn't land).
+- **New style (dread), in progress:** the user wants the battle themes to be "the dread and the driving pattern, mostly",
+  like Strange Journey: a relentless minor-key pattern in bass and stabs, choir and slow tremolo for dread, the tune
+  only as calls. Shared parts in `music/dread_kit.py`; themes in `music/battle_dread16.py`. Done: Battle_Lava_Tube_Country.
+  To redo in this style: the other ten areas. Each gets four versions on one timeline: Battle_X, **Battle_X_Talk**,
+  Miniboss_X, Miniboss_X_Talk.
+- **Talk versions:** while the party talks in a fight, the music switches at the same spot to the track's _Talk
+  version (the band holding its breath: drums and brass out, the pattern still pulsing, a muted horn asking and a
+  low voice answering; still tense; about 2.5 dB under the fight), and back to the full music when anyone is hurt.
+  Per area, and bosses get them too (to do). List each track with a Talk version in SI_BattleMusic's *Talk Versions*.
 - **Bosses (done):** all four reworked melody first: Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods.
 - Seafarers keep Battle_Seafarers wherever they fight; Battle_Wild, Battle_Spirits and Battle_Ancients remain only for
   maps without an area theme.
