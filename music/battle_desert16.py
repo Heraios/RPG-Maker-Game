@@ -9,7 +9,7 @@
 #   25-28 her glare and her fall stacked in octaves, Tou's minuet against it
 #   29-32 her rise hammered a step a bar (A Bb C# D); a roll back to the top
 # Usage: python3 battle_desert16.py
-import sys; sys.path.insert(0, '.')
+import os, sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
 from battle_kit import *
@@ -76,5 +76,6 @@ def battle():
     roll(S, B(32) + 2 * b, 2, b, 0.06, 0.42)
     finish(S, 'Battle_Volcanic_Desert', t0, END, drive=3.6)
 
-if __name__ == '__main__':
+if __name__ == '__main__':                                        # the OLD Battle_Volcanic_Desert, replaced by battle_dread16.py
+    if os.environ.get('OLD') != '1': sys.exit('battle_desert16.py is the old Battle_Volcanic_Desert: run battle_dread16.py desert instead')
     battle()

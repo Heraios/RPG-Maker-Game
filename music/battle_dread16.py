@@ -94,7 +94,39 @@
 #   strings whipping round   17-24 the rope teams calling high on brass, answered from below by voices, the drums
 #   thinner, building back   25-32 everything: the Lady's high cold arc and her sigh on strings and brass
 #   The talk: Yoon asks up the wind's scale; the answer comes low, from the bottom of the cliff.
-# Usage: python3 battle_dread16.py country tubes marsh grass laurel highlands shore cliffs   (TALK=1 and/or FIERCE=1 for the other versions)
+#
+# The volcanic desert (Volcanic_Desert is A, the Lady of the Sun's scale, at 56; this is at 112): Battle_Volcanic_Desert
+#   the stomp: a heavy off-beat riff in sixteenths (A . . A . . Bb . A . A C# . . Bb .), the kick doubling every hit,
+#       the snare landing like a hammer on three; chains clanking on the off-beats; her B flat biting the A
+#   her call: the Lady of the Sun's rise (A E A B-flat C-sharp), on cold brass
+#   jingle: a hit, a chain dragged; the stomp alone; her call
+#   1-8 the stomp, the drums and the chains, her call   9-16 darker roots (G minor, D minor); Tou's minuet rising from
+#   under the sand on low strings and men's voices, the heat shimmering high   17-24 the stomp and the chains alone,
+#   her glare on a high flute, building back   25-32 everything: the Lady of the Sun's whole theme on low brass and
+#   men's voices, then on strings
+#   The talk: Yoon asks up her harsh scale; the answer comes low, biting on B flat.
+#
+# The snowy peak (Snowy_Peak is E dorian at 60; this is at 120): Battle_Snowy_Peak
+#   the blizzard: the bass in flat, relentless sixteenths, high strings hissing like snow; the kick on every beat and
+#       the snare on every off-beat; glass bells like ice
+#   her call: the Lady of the Wind's falling gust, slashed out quickly, on cold brass
+#   jingle: the ice cracking, a hit; the blizzard alone; her call
+#   1-8 the blizzard and the drums, her call   9-16 the Lady of the Wind's theme on the men's choir and horns
+#   17-24 the ice cracks: only the kick and the blizzard, Yoon's theme frozen on the bells, gusts; building back
+#   25-32 everything: her high cold arc and her sigh on strings and brass
+#   The talk: Yoon asks up her E dorian; the answer comes low, on the bright C sharp.
+#
+# The crater lake (Crater_Lake is G at 66; this is at 132; the Red Bowl's holy ground): Battle_Crater_Lake
+#   the procession: stern chords struck on every beat (men's voices and low brass in bare fifths) over a pedal in
+#       eighths, E minor under the lake's G; the bowl's wooden knock on every beat, timpani on one and three
+#   the bowl's call: the save jingle's three notes (B A G), on cold brass
+#   jingle: the knock, a hit, the bowl ringing; the procession alone; the call
+#   1-8 the procession and the drums, the call   9-16 the three notes' reflection (E F-sharp G) rising on brass, the
+#   Island tune upside down on strings and bells   17-24 the chords stop: the pedal, the knock and the bowl ringing,
+#   the answer sung slowly up high; building back   25-32 everything: the answer and its reflection sung against each
+#   other, the three notes struck at the end
+#   The talk: Yoon asks with the answer's notes; the answer comes back reflected, low.
+# Usage: python3 battle_dread16.py country tubes marsh grass laurel highlands shore cliffs desert peak lake   (TALK=1 and/or FIERCE=1 for the other versions)
 import sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
@@ -745,6 +777,261 @@ def cliffs():
     talk(S, B(1), b, CLIFF_TALK + CLIFF_TALK)
     finish(S, 'Battle_Sea_Cliffs', t0, END, drive=4.6, gain=0.78, talk_gain=0.75, fierce_gain=1.0)
 
-ALL = dict(country=country, tubes=tubes, marsh=marsh, grass=grass, laurel=laurel, highlands=highlands, shore=shore, cliffs=cliffs)
+# ------------------------------------------------------------------ the volcanic desert
+from desert16 import chain as dchain
+DRIFF = ((0, 0, 1.0), (3, 0, 0.7), (6, 1, 0.85), (8, 0, 1.0), (10, 0, 0.7), (11, 4, 0.85), (14, 1, 0.8))   # (16th, step, weight)
+DCALL = [(69, .5), (76, .5), (81, 1), (82, .5), (85, 1.5)]          # A E A Bb C#: her rise
+SUN1 = [(57, 1.5), (64, .5), (69, 2), (70, 1), (73, 1), (74, 2)]
+SUN2 = [(76, 1.5), (77, .5), (76, 1), (73, 1), (70, 1), (69, 1), (64, 2)]
+SUN3 = [(69, 1), (73, 1), (76, 1), (79, 3), (77, 1), (76, 1)]
+SUN4 = [(77, 1), (76, 1), (74, 1), (73, 1), (70, 1), (69, 1), (57, 2)]
+TOU1 = [(76, 1), (79, 1), (83, 1), (82, 1.5), (83, .5), (78, 1), (79, 1), (78, 1), (76, 1), (75, 3)]
+TOU2 = [(76, 1), (83, 1), (88, 1), (86, 1.5), (84, .5), (83, 1), (81, 1), (79, 1), (78, 1), (76, 3)]
+DESERT_TALK = [
+    ([(69, 1), (70, 1), (73, 1), (76, 5)], [(46, 2), (45, 1), (43, 1), (45, 4)]),                # A Bb C# E?   Bb A G A
+    ([(76, 1), (77, 1), (76, 1), (73, 1), (70, 4)], [(45, 1), (46, 1), (45, 2), (40, 4)]),       # E F E C# Bb  A Bb A E
+    ([(69, 1), (73, 1), (76, 1), (79, 5)], [(50, 2), (49, 1), (46, 1), (45, 4)]),                # A C# E G?    D C# Bb A
+    ([(77, 1), (76, 1), (74, 1), (73, 1), (69, 4)], [(46, 2), (46, 2), (45, 4)]),                # F E D C# A   Bb Bb A
+]
+
+def desert():
+    np.random.seed(2509)
+    b = 60 / 112; bar = 4 * b; INTRO = 2; BARS = 32
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    s16 = b / 4
+    def stomp(t, roots, vol=1.0):
+        bv, sv = (0.75, 0.5) if TALK else (1.0, 1.0)
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for n, (pos, iv, w) in enumerate(DRIFF):
+                nxt = DRIFF[n + 1][0] if n + 1 < len(DRIFF) else 16
+                d = (nxt - pos) * s16 * 0.85
+                S.add(at + pos * s16, pluckbass(r - 12 + iv, d, vol=0.085 * vol * w * bv))
+                S.add(at + pos * s16, stab(r + iv, min(d, b * 0.6), vol=0.08 * vol * w * sv), pan=-0.2)
+                if not TALK: S.add(at + pos * s16, brass(r + iv - 12, min(d, b * 0.5), vol=0.035 * vol * w), pan=0.15)
+                if FIERCE: S.add(at + pos * s16, stab(r + iv + 12, min(d, b * 0.5), vol=0.04 * vol * w * sv), pan=0.3)
+    def heat(t, bars, r=57, vol=0.022):                             # the shimmer: her B flat glinting over A, high
+        fig = (0, 1, 4, 7, 12, 7, 4, 1, 0, 1, 4, 7, 13, 12, 7, 4)
+        for i in range(bars * 16): S.add(t + i * s16, stab(r + 24 + fig[i % 16], s16 * 0.9, vol=vol * (0.6 if TALK else 1)), pan=(-0.45, 0.45)[i % 2])
+    def ddrums(t, bars, vol=1.0, snare=True, chains=True):
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(16): S.add(at + j * s16, drum('shaker', (0.08 if j % 2 else 0.05) * vol * (0.6 if TALK else 1)), pan=0.35)
+            if chains:
+                for j in (1.5, 3.5): dchain(S, at + j * b, 0.045 * vol * (0.6 if TALK else 1), links=2)
+            if TALK: S.add(at, drum('kick', 0.12 * vol)); continue
+            for pos, iv, w in DRIFF: S.add(at + pos * s16, drum('kick', 0.24 * vol * w))
+            if FIERCE:
+                for pos in (1, 4, 12): S.add(at + pos * s16, drum('kick', 0.12 * vol))
+            if snare:
+                S.add(at + 2 * b, drum('snare', 0.42 * vol), pan=0.12); S.add(at + 2 * b, drum('clap', 0.2 * vol), pan=-0.1)
+                S.add(at + 3.75 * b, drum('snare', 0.1 * vol), pan=0.12)
+                if FIERCE: S.add(at + 1 * b, drum('snare', 0.16 * vol), pan=0.12); S.add(at + 3 * b, drum('snare', 0.2 * vol), pan=0.12)
+            S.add(at, drum('taiko', (0.22 if FIERCE else 0.16) * vol), pan=-0.15)
+    # the jingle (two bars): a hit, a chain dragged; the stomp alone; her call
+    if fight():
+        S.add(0, drum('taiko', 0.6)); S.add(0, timpani(45, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
+        for m in (45, 46, 57): S.add(0, brass(m, 1.6, vol=0.12), pan=-0.1)
+        for m in (57, 58): S.add(0, menchoir(m, 2.0, vol=0.07))
+        dchain(S, 2 * b, 0.08, links=6)
+    stomp(bar, [57], 0.9)
+    call(S, bar + b, b, DCALL, 0.85)
+    # 1-8: the stomp, the drums and the chains; her call
+    A = [57, 57, 57, 57, 57, 57, 58, 58]
+    stomp(B(1), A); ddrums(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A])
+    call(S, B(4) + b, b, DCALL); call(S, B(8) + b, b, DCALL, 1.1)
+    # 9-16: darker roots; Tou's minuet from under the sand; the heat shimmering
+    Bq = [57, 57, 58, 58, 55, 55, 50, 50]
+    stomp(B(9), Bq); ddrums(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.1)
+    line(S, B(9), b, TOU1 + TOU2, [(strings, -12, 0.12, 0.2), (menchoir, -24, 0.14, -0.1)])
+    heat(B(13), 4)
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: the stomp and the chains alone; her glare on a high flute; building back
+    C = [57, 57, 57, 57, 58, 58, 57, 57]
+    stomp(B(17), C, 0.85); ddrums(B(17), 8, 0.8, snare=False)
+    for k in range(17, 25, 2): dchain(S, B(k) + 3 * b, 0.07, links=5)
+    heat(B(17), 8, vol=0.018)
+    seq(S, SUN3 + SUN4, b, B(18), lambda m, d: flute(m + 12, d * 0.85, vol=0.08 * (0.7 if TALK else 1)), pan=0.45)
+    if fight():
+        for j in range(16): S.add(B(24) + j * s16, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    # 25-32: everything: the Lady of the Sun's whole theme low, then on strings
+    Dq = [57, 58, 57, 57, 57, 55, 50, 57]
+    stomp(B(25), Dq, 1.1); ddrums(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2)
+    line(S, B(25), b, SUN1 + SUN2, [(brass, 0, 0.2, -0.15), (menchoir, -12, 0.14, 0.15)])
+    line(S, B(29), b, SUN3 + SUN4, [(strings, 12, 0.09, 0.2), (brass, 0, 0.18, -0.15)])
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    talk(S, B(1), b, DESERT_TALK + DESERT_TALK)
+    finish(S, 'Battle_Volcanic_Desert', t0, END, drive=4.6, gain=0.95, talk_gain=0.62, fierce_gain=0.98)
+
+# ------------------------------------------------------------------ the snowy peak
+from yoon import A as YA
+PCALL = [(76, .5), (83, .5), (81, .5), (79, .5), (78, .5), (76, .5), (74, 1)]   # her falling gust, slashed
+PW1 = [(76, 2), (83, 1), (81, 1), (79, 2), (78, 1), (76, 1), (74, 4)]
+PW2 = [(71, 1), (74, 1), (76, 2), (79, 1), (78, 1), (81, 2), (83, 4)]
+PW3 = [(88, 2), (85, 1), (83, 1), (81, 3), (79, 1), (78, 2), (76, 2)]
+PW4 = [(74, 1), (76, 1), (78, 2), (76, 4), (None, 4)]
+PEAK_TALK = [
+    ([(76, 1), (83, 1), (81, 1), (79, 5)], [(52, 2), (50, 1), (47, 1), (52, 4)]),                # E B A G?    E D B E
+    ([(71, 1), (74, 1), (76, 2), (79, 4)], [(50, 2), (49, 2), (47, 4)]),                         # B D E G     D C# B
+    ([(88, 1), (85, 1), (83, 1), (81, 5)], [(47, 2), (50, 2), (52, 4)]),                         # E C# B A    B D E
+    ([(74, 1), (76, 1), (78, 2), (76, 4)], [(52, 1), (50, 1), (47, 2), (52, 4)]),                # D E F# E    E D B E
+]
+
+def peak():
+    np.random.seed(2510)
+    b = 60 / 120; bar = 4 * b; INTRO = 2; BARS = 32
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    s16 = b / 4
+    def blizzard(t, roots, vol=1.0):                                # flat, relentless sixteenths; snow hissing high
+        bv, sv = (0.75, 0.5) if TALK else (1.0, 1.0)
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for i in range(16):
+                a = 1.0 if i % 4 == 0 else 0.75
+                S.add(at + i * s16, pluckbass(r - 12, s16 * 0.85, vol=0.095 * vol * a * bv))
+                if i % 2 == 0: S.add(at + i * s16, stab(r + (0, 7)[i // 2 % 2], s16 * 1.6, vol=0.06 * vol * a * sv), pan=-0.2)
+                S.add(at + i * s16, stab(r + 24 + (0, 7, 12, 7)[i % 4], s16 * 0.8, vol=0.018 * vol * (0.6 if TALK else 1)), pan=(-0.5, 0.5)[i % 2])
+                if FIERCE and i % 2 == 1: S.add(at + i * s16, stab(r + 12, s16 * 0.8, vol=0.04 * vol * sv), pan=0.3)
+    def crack(t, vol=0.15):                                         # ice cracking: a sharp split and a low groan
+        n = int(0.08 * SR); S.add(t, np.random.uniform(-1, 1, n) * np.exp(-np.arange(n) / SR / 0.01) * vol * 2, pan=-0.2)
+        m = int(1.0 * SR); tt = np.arange(m) / SR
+        x = np.sin(2 * np.pi * np.cumsum(150 + 50 * tt) / SR) * (np.sin(2 * np.pi * 11 * tt) > 0.3) * np.exp(-tt / 0.4)
+        S.add(t + 0.05, lowpass(x, 800) * vol, pan=0.2)
+    def gust(t, beats=2, vol=0.1):
+        n = int(beats * b * SR); x = np.random.uniform(-1, 1, n); x = x - np.convolve(x, np.ones(6) / 6, 'same')
+        S.add(t, x * np.linspace(0, 1, n) ** 2.5 * vol * (0.5 if TALK else 1), pan=-0.3)
+    def ice(t, bars, vol=0.04):                                     # glass bells on the off-beats
+        for k in range(bars):
+            for j in (0.5, 2.5): S.add(t + k * bar + j * b, bell((88, 83, 86, 81)[(k * 2 + int(j)) % 4], 0.6, vol=vol), pan=(-0.5, 0.5)[int(j) % 2])
+    def pdrums(t, bars, vol=1.0, snare=True):                       # kick on every beat, snare on every off-beat
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(16): S.add(at + j * s16, drum('shaker', (0.08 if j % 2 else 0.05) * vol * (0.6 if TALK else 1)), pan=0.35)
+            if TALK: S.add(at, drum('kick', 0.12 * vol)); S.add(at + 2 * b, drum('kick', 0.08 * vol)); continue
+            for j in range(4): S.add(at + j * b, drum('kick', 0.24 * vol))
+            if FIERCE:
+                for j in range(4): S.add(at + (j + 0.75) * b, drum('kick', 0.12 * vol))
+            if snare:
+                for j in range(4): S.add(at + (j + 0.5) * b, drum('snare', (0.3 if j % 2 else 0.22) * vol), pan=0.12)
+            if k % 2 == 0: S.add(at, drum('taiko', (0.22 if FIERCE else 0.16) * vol), pan=-0.15)
+            if k % 4 == 3: gust(at + 2 * b)
+    # the jingle (two bars): the ice cracking, a hit; the blizzard alone; her call
+    if fight():
+        crack(0); S.add(0, drum('taiko', 0.6)); S.add(0, timpani(40, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
+        for m in (40, 47, 52): S.add(0, brass(m, 1.4, vol=0.12), pan=-0.1)
+        for m in (52, 59): S.add(0, menchoir(m, 2.0, vol=0.07))
+        gust(b, 3, 0.1)
+    blizzard(bar, [52], 0.9)
+    call(S, bar, b, PCALL, 0.9)
+    # 1-8: the blizzard and the drums; her call
+    A = [52, 52, 52, 52, 50, 50, 52, 52]
+    blizzard(B(1), A); pdrums(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A]); ice(B(1), 8)
+    call(S, B(4), b, PCALL); call(S, B(8), b, PCALL, 1.1)
+    # 9-16: the Lady of the Wind's theme on the men's choir and horns
+    Bq = [52, 50, 50, 55, 50, 47, 57, 57]
+    blizzard(B(9), Bq); pdrums(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq], 1.1)
+    line(S, B(9), b, PW1 + PW2 + [(81, 4), (79, 4)], [(menchoir, -12, 0.2, 0.0), (horn, -12, 0.14, -0.2)])
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: the ice cracks: only the kick and the blizzard; Yoon's theme frozen on the bells; gusts; building back
+    C = [52, 52, 52, 52, 48, 48, 50, 50]
+    if fight(): crack(B(17), 0.18)
+    blizzard(B(17), C, 0.85); pdrums(B(17), 8, 0.8, snare=False)
+    seq(S, YA, b, B(18), lambda m, d: bell(m + 12, max(d * 0.6, 0.5), vol=0.07 * (0.7 if TALK else 1)), pan=0.4)
+    for k in (18, 20, 22): gust(B(k) + 2 * b, 2, 0.12)
+    if fight():
+        for j in range(16): S.add(B(24) + j * s16, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    # 25-32: everything: her high cold arc and her sigh on strings and brass
+    Dq = [57, 57, 52, 50, 52, 52, 50, 52]
+    blizzard(B(25), Dq, 1.1); pdrums(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.2); ice(B(25), 8, 0.035)
+    line(S, B(25), b, PW3 + PW4, [(strings, 0, 0.1, 0.2), (brass, 0, 0.16, -0.2), (menchoir, -24, 0.1, 0.0)])
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    call(S, B(31) + 2 * b, b, PCALL[:4] + [(78, 2)], 1.1); call(S, B(32) + 2 * b, b, PCALL[:4] + [(76, 2)], 1.2, 12)
+    talk(S, B(1), b, PEAK_TALK + PEAK_TALK)
+    finish(S, 'Battle_Snowy_Peak', t0, END, drive=4.6, gain=0.92, talk_gain=0.62, fierce_gain=0.97)
+
+# ------------------------------------------------------------------ the crater lake
+from snow_line16 import mirror, bowl as ring_bowl
+from snow_line16 import BOWL, REFLECT
+ISL1 = [(67, 1), (69, .5), (71, .5), (74, 1), (74, 1), (76, 1), (74, 1), (74, 2)]
+ISLA = [(71, 1), (69, 1), (67, 1), (69, 1), (71, 1.5), (69, .5), (67, 2)]
+KCALL = [(83, 1), (81, 1), (79, 2)]                                  # B A G: the save jingle's three notes
+LAKE_TALK = [
+    ([(83, 1), (81, 1), (79, 1), (76, 5)], [(52, 2), (54, 1), (55, 1), (52, 4)]),                # B A G E?    E F# G E
+    ([(76, 1), (78, 1), (79, 1), (83, 5)], [(55, 2), (54, 2), (52, 4)]),                         # E F# G B    G F# E
+    ([(79, 1), (81, 1), (83, 1), (86, 1), (84, 4)], [(48, 2), (50, 2), (52, 4)]),                # G A B D C   C D E
+    ([(83, 1), (81, 1), (79, 2), (76, 4)], [(52, 1), (50, 1), (48, 2), (52, 4)]),                # B A G E     E D C E
+]
+
+def lake():
+    np.random.seed(2511)
+    b = 60 / 132; bar = 4 * b; INTRO = 2; BARS = 32
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    broad = lambda ph: [(m, d * 2) for m, d in ph]
+    def procession(t, roots, vol=1.0, chords=True):                 # stern chords on every beat over a pedal in eighths
+        bv = 0.75 if TALK else 1.0
+        for k, r in enumerate(roots):
+            at = t + k * bar
+            for i in range(8): S.add(at + i * b / 2, pluckbass(r - 12, b / 2 * 0.85, vol=0.09 * vol * bv * (1 if i % 2 == 0 else 0.7)))
+            if not chords: continue
+            for j in range(4):
+                a = 1.0 if j == 0 else 0.75
+                for m in (r, r + 7): S.add(at + j * b, menchoir(m, b * 0.8, vol=0.06 * vol * a * (0.5 if TALK else 1), attack=0.02), pan=0.1)
+                if not TALK:
+                    for m in (r - 12, r - 5): S.add(at + j * b, brass(m, b * 0.55, vol=0.07 * vol * a), pan=-0.15)
+                    S.add(at + j * b, stab(r + 12, b * 0.4, vol=0.06 * vol * a), pan=0.25)
+                    if FIERCE: S.add(at + j * b, stab(r + 19, b * 0.35, vol=0.045 * vol * a), pan=-0.3)
+    def ldrums(t, bars, vol=1.0, snare=True):                       # the bowl's knock on every beat; timpani on one and three
+        for k in range(bars):
+            at = t + k * bar
+            for j in range(8): S.add(at + j * b / 2, drum('shaker', (0.08 if j % 2 else 0.05) * vol * (0.6 if TALK else 1)), pan=0.35)
+            for j in range(4): S.add(at + j * b, drum('log', (0.3 if j == 0 else 0.2) * vol * (0.5 if TALK else 1)), pan=-0.2)
+            if TALK: S.add(at, drum('kick', 0.1 * vol)); continue
+            for j in (0, 2): S.add(at + j * b, timpani(40, 0.16 * vol)); S.add(at + j * b, drum('kick', 0.24 * vol))
+            S.add(at + 2.5 * b, drum('kick', 0.16 * vol))
+            if FIERCE:
+                for j in (1, 3): S.add(at + j * b, drum('kick', 0.18 * vol))
+            if snare:
+                for j in (1, 3): S.add(at + j * b, drum('snare', 0.34 * vol), pan=0.12)
+            if k % 4 == 3:
+                for i in range(12): S.add(at + 2 * b + i * b / 6, drum('snare', 0.06 + 0.02 * i), pan=0.12)
+            if k % 2 == 0: S.add(at, drum('taiko', (0.22 if FIERCE else 0.16) * vol), pan=-0.15)
+    # the jingle (two bars): the knock, a hit, the bowl ringing; the procession alone; the call
+    if fight():
+        S.add(0, drum('log', 0.5)); S.add(0, drum('taiko', 0.6)); S.add(0, timpani(40, 0.4)); S.add(0, cymbal(0.08, 2.5), pan=0.2)
+        for m in (40, 47, 52): S.add(0, brass(m, 1.4, vol=0.12), pan=-0.1)
+        ring_bowl(S, 0.2, 43, 0.06, 4)
+    procession(bar, [52], 0.9)
+    call(S, bar, b, KCALL, 0.9)
+    # 1-8: the procession and the drums; the call
+    A = [52, 52, 52, 52, 48, 48, 50, 50]
+    procession(B(1), A); ldrums(B(1), 8); voices(S, B(1), bar, [r - 12 for r in A], 0.8)
+    call(S, B(4), b, KCALL); call(S, B(8), b, KCALL, 1.1)
+    # 9-16: the reflection rising on brass; the Island tune upside down on strings and bells
+    Bq = [52, 50, 55, 50, 52, 57, 50, 55]
+    procession(B(9), Bq); ldrums(B(9), 8); voices(S, B(9), bar, [r - 12 for r in Bq])
+    line(S, B(9), b, broad(REFLECT) + broad(REFLECT), [(brass, 0, 0.18, -0.15), (horn, -12, 0.12, 0.1)])
+    line(S, B(9), b, mirror(ISL1 + ISLA) + mirror(ISL1 + ISLA), [(strings, 12, 0.07, 0.3), (bell, 12, 0.03, 0.45)], talk_vol=0.025)
+    if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3); S.add(B(13), cymbal(0.08, 2), pan=0.3)
+    # 17-24: the chords stop: the pedal, the knock and the bowl ringing; the answer sung slowly, high; building back
+    C = [52, 52, 48, 48, 50, 50, 52, 52]
+    procession(B(17), C, 0.9, chords=False); ldrums(B(17), 8, 0.8, snare=False)
+    ring_bowl(S, B(17), 43, 0.05, 6); ring_bowl(S, B(21), 40, 0.05, 6)
+    seq(S, broad(BOWL), b, B(17), lambda m, d: choir(m + 12, d * 0.95, vol=0.07 * (0.6 if TALK else 1)), pan=-0.2)
+    if fight():
+        for j in range(16): S.add(B(24) + j * b / 4, drum('snare', 0.06 + 0.3 * j / 15), pan=0.12)
+    # 25-32: everything: the answer and its reflection sung against each other; the three notes at the end
+    Dq = [52, 50, 55, 50, 52, 57, 48, 50]
+    procession(B(25), Dq, 1.1); ldrums(B(25), 8, 1.1); voices(S, B(25), bar, [r - 12 for r in Dq], 1.1)
+    line(S, B(25), b, broad(BOWL)[:7] + [(79, 2)], [(choir, 12, 0.08, -0.35), (strings, 12, 0.07, -0.25), (brass, 0, 0.14, -0.1)])
+    line(S, B(25), b, broad(REFLECT)[:7] + [(67, 2)], [(menchoir, -12, 0.16, 0.35), (brass, -12, 0.12, 0.25)], talk_vol=0)
+    if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=0.3)
+    for k in (29, 30, 31): call(S, B(k), b, KCALL, 1.0 + 0.1 * (k - 29), 12 if k == 31 else 0)
+    talk(S, B(1), b, LAKE_TALK + LAKE_TALK)
+    finish(S, 'Battle_Crater_Lake', t0, END, drive=4.6, gain=0.88, talk_gain=0.62, fierce_gain=0.98)
+
+ALL = dict(country=country, tubes=tubes, marsh=marsh, grass=grass, laurel=laurel, highlands=highlands, shore=shore, cliffs=cliffs, desert=desert, peak=peak, lake=lake)
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

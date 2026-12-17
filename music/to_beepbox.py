@@ -133,9 +133,9 @@ SONGS = {
     'Battle_Highlands': ('battle_dread16.py', 'highlands', 60 / 132, 4, 4),
     'Battle_Shore':     ('battle_dread16.py', 'shore', 60 / 168, 4, 4),
     'Battle_Sea_Cliffs': ('battle_dread16.py', 'cliffs', 60 / 168, 4, 4),
-    'Battle_Volcanic_Desert': ('battle_desert16.py', 'battle', 60 / 112, 4, 4),
-    'Battle_Snowy_Peak': ('battle_snow16.py', 'peak', 60 / 120, 4, 4),
-    'Battle_Crater_Lake': ('battle_snow16.py', 'lake', 60 / 132, 4, 4),
+    'Battle_Volcanic_Desert': ('battle_dread16.py', 'desert', 60 / 112, 4, 4),
+    'Battle_Snowy_Peak': ('battle_dread16.py', 'peak', 60 / 120, 4, 4),
+    'Battle_Crater_Lake': ('battle_dread16.py', 'lake', 60 / 132, 4, 4),
     'Victory_Isle':     ('victory16.py', None, 60 / 140, 4, 4),
     'Lasa':             ('party16.py', 'lasa', 0.6, 4, 3),                  # 6/8: a beat is a dotted quarter
     'Juda':             ('party16.py', 'juda', 60 / 66, 4, 4),

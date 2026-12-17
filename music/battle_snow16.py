@@ -135,6 +135,6 @@ def lake():
     roll(S, B(32) + 2 * b, 2, b, 0.06, 0.42)
     finish(S, 'Battle_Crater_Lake', t0, END, drive=2.5)
 
-ALL = dict(peak=peak, lake=lake)
+ALL = dict()          # peak() and lake() are the old battle themes, replaced by battle_dread16.py
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()
