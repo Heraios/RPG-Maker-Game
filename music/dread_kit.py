@@ -20,8 +20,9 @@ TALK = os.environ.get('TALK') == '1'
 FIERCE = os.environ.get('FIERCE') == '1'
 R = None
 
-def finish(S, name, t0, end, drive=4.6, gain=1.0, talk_drive=2.8, talk_gain=0.78):
+def finish(S, name, t0, end, drive=4.6, gain=1.0, talk_drive=2.8, talk_gain=0.78, fierce_gain=1.0):
     if TALK: name += '_Talk'; drive, gain = talk_drive, talk_gain
+    if FIERCE and not TALK: gain *= fierce_gain                               # to level the miniboss version with the fight
     L, Rr = snes_master(S.L, S.R, echo=0.18, fb=0.22, reverb=0.2)
     L, Rr, loop = finish_loop(L, Rr, t0, end)
     save_stereo(L, Rr, name + '16.ogg', loop=loop, preview=name + '16_preview.ogg', drive=drive, gain=gain)

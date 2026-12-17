@@ -1,4 +1,7 @@
-import sys; sys.path.insert(0, '.')
+# The OLD Battle_Salt_Marsh, replaced by battle_dread16.py (marsh). Kept for reference; it won't run without OLD=1,
+# so it can't overwrite the new one.
+import os, sys; sys.path.insert(0, '.')
+if os.environ.get('OLD') != '1': sys.exit('battle_salt_marsh16.py is the old Battle_Salt_Marsh: run battle_dread16.py marsh instead')
 import numpy as np
 from synth16 import *
 from marsh_tune import M1, M2, M3, M4, MARSH, ROOTS, LULL1, LULL2
