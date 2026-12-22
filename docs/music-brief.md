@@ -182,7 +182,7 @@ sections, a key lift near the end of the loop. Shared parts are in `music/battle
   low voice answering; still tense; about 2.5 dB under the fight), and back to the full music when anyone is hurt.
   Per area, and bosses get them too (to do). List each track with a Talk version in SI_BattleMusic's *Talk Versions*.
 - **Bosses (done):** all four in the dread style (`music/boss_dread16.py`), melody still in front, each with a Talk
-  version: Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods; Battle_Seafarers and Boss_Meneswa (troop 97) too.
+  version: Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods; Battle_Seafarers and Boss_Meneswa (troop 97) too. Built to feel epic: an ominous build that explodes into the boss's tune as a broad anthem on full choir and brass, a drop and a second build into a climax a step up.
 - Seafarers keep Battle_Seafarers wherever they fight; Battle_Wild, Battle_Spirits and Battle_Ancients remain only for
   maps without an area theme.
 
