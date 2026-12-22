@@ -845,6 +845,31 @@ sites a Guanche word + *tapu*. **Every settlement and ritual site has a telegrap
   south away from the roads, and the Children of the Caves' highway.
 - **Save points:** Red Bowl idols in the towns and villages.
 
+### Houses
+A *hare* is a household before it is a building. Islanders build low and heavy, from what the island gives:
+the Guanche's dry-stone houses and caves, with Rapa Nui's long thatched *hare paenga*.
+- **The ordinary home:** low walls of **dark basalt dry-stone** (no mortar, no plaster) under a heavy
+  **palm thatch** roof, with a small dark doorway. It sits in a **yard walled knee-high in the same stone**: hearth,
+  pots, drying racks, a goat or two. The eaves are low enough for a goat to climb onto the roof (Ladder at
+  Yoon's home on the eyot).
+- **The *hare paenga*:** a long, low house shaped like an upturned boat, its thatch reaching nearly to the
+  ground over a **kerb of fitted basalt** with holes for the frame poles, and a crawl-in door. Older kin lines
+  live in these; Zonfahare's oldest houses are paenga.
+- **Tuff:** where the soft stone is near (Zonfahare's ridge, the lava-tube country), people **carve rooms into
+  it** for storerooms, cellars and tombs, and some poorer families live in cut or natural caves. Tuff walls are
+  pale and soft; reed thatch is common over them.
+- **Halls:** the chief's hall, tally houses and the priest's house (which is also the temple) are the same
+  idea, only longer, on posts and walls of **pine heartwood** varnished red with **dragon's blood**.
+- **By place:** Aguerekeu on stilts, with reed walls and reed thatch; Idekeu in pine; Mansehare stone, with
+  roofs weighted down against the sea wind; huts and shelters in palm leaf.
+- **Not Islander:** plaster, painted walls, flat roofs and red tile belong to the Seafarers. Anything
+  built in that style on the island means the Seafarers are there.
+
+**In the tilesets:** tileset 4, **Islander Town** (Exterior with Isle-A3 and Isle-E, made by
+`art/isle_houses.py`). A3 roofs: palm thatch, reed thatch, palm leaf. A3 walls: basalt, tuff, red pine.
+E: a low dry-stone wall (one tile per join) and the hare paenga's rounded ends. Mock-up:
+`docs/mockups/islander_houses.png`.
+
 ### People of the island (draft cast)
 Names are placeholders: swap freely. Villages have no priest of their own: a lay **shrine-tender** keeps
 the idols, and **Brother Tibiabin** (below) comes round.
