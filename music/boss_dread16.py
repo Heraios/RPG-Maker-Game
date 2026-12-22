@@ -4,7 +4,7 @@
 # higher key near the end of the loop. Each comes in two versions on one timeline: the fight, and its Talk version
 # (TALK=1: the band holding its breath, a conversation over it; see dread_kit.py). No miniboss versions.
 #
-# Boss_Great_Boar (D minor at 160): the boar's stomp as the pattern (D D F D E-flat D F E-flat, hammered); Pada's tune
+# Boss_Great_Boar (D minor at 176): the boar's stomp as the pattern (D D F D E-flat D F E-flat, hammered); Pada's tune
 #   in D minor (as in Hunt) on horns and brass; the boar's own motif low on brass and men's voices with roars; Pada's
 #   tune high on strings with his horn call answering; Pada rising, his tune in D major at full tilt; the boar against
 #   the horn call a step up, in E minor. Jingle: the roar, and Pada's horn call blown in full.
@@ -12,18 +12,18 @@
 #   pattern galloping in 12/8 (A A E, A A C, A A D-sharp: the jig's cheeky D sharp, A E G); his jig on horns and
 #   strings; the Seafarer riff from his old drill on low brass and men's voices, his whistle darting above; his
 #   homesick fanfare broad, the second time a step up in B minor; the jig against the riff.
-# Boss_Daughter_Wells (E minor, 3/4 at 156): a relentless dark waltz (E, B, E, and F, her mother's key, pressing on it);
+# Boss_Daughter_Wells (E minor, 3/4 at 176): a relentless dark waltz (E, B, E, and F, her mother's key, pressing on it);
 #   her lament (Falmi's theme bent into E minor and 3/4) broad on strings and horns; Tou's minuet (the First Sailors
 #   built the well) on low brass and men's voices, bells chiming it; her lament a semitone up in F minor, pulling
 #   against the well; E against F hammered.
-# Boss_Lady_Woods (F minor at 144): her stomp (F F F' F F G-flat' F' C) under everything, organ and choir; Falmi's theme
+# Boss_Lady_Woods (F minor at 168): her stomp (F F F' F F G-flat' F' C) under everything, organ and choir; Falmi's theme
 #   in her temper (the minor) broad on horns, low brass and men's voices; her ancient self, the theme in F major on
 #   full choir, organ and brass; the temper again with the second half against it; a step up into G minor, the sprout
 #   climbing. Jingle: a huge snort and her chord.
 # Battle_Seafarers (C phrygian at 156; any fight with Seafarers): the drill: the pattern hammering C with Thenmy's dark
 #   D flat; the snare drilled in sixteenths, the kick marching; the Seafarer fanfare as cold brass calls, then in full
 #   on low brass and men's voices; the drill alone with the fanfare's runs on a piccolo; everything, a fourth up.
-# Boss_Meneswa (C minor at 152; the Princess, Act 5): her own theme (Thenmy's noble fifth twisted into a tritone, C up
+# Boss_Meneswa (C minor at 172; the Princess, Act 5): her own theme (Thenmy's noble fifth twisted into a tritone, C up
 #   to G flat, falling through his dark D flat) taken out of its slow waltz and made brutal. The pattern: C hammered
 #   with the tritone leaping out of it (C C G-flat C C D-flat C G-flat); the kick in double sixteenths, the snare and
 #   organ chords cracking on two and four, a war drum on every beat, bells tolling on the tritones. Her theme on organ
@@ -37,36 +37,63 @@ import numpy as np
 from synth16 import *
 from dread_kit import *
 from bosses16 import snort
+_line = line                                                         # dread_kit's
 R = None
 broad = lambda ph: [(m, d * 2) for m, d in ph]
 up = lambda ph, n: [(m + n if m is not None else None, d) for m, d in ph]
 T = lambda v: v * (0.6 if TALK else 1)                               # quieter while talking
 
 def boss_drums(S, t, b, bars, beats=4, vol=1.0, kicks=(0, 1, 2, 3), snares=(1, 3), sub=4, fills=True):
-    """Boss drums: a beat on the war drum every beat, kicks and snares where asked, the shaker ticking, a tom fill
-    every fourth bar. While talking: the shaker and a soft kick on one."""
+    """Boss drums, never letting up: a double kick rolling in sixteenths under the main kicks, the war drum on every
+    beat, the snare cracking where asked with ghost notes between, a crash every fourth bar, a snare-and-tom fill
+    into every fourth bar. While talking: the shaker and a soft kick on one."""
     bar = beats * b
     for k in range(bars):
         at = t + k * bar
-        for j in range(beats * sub): S.add(at + j * b / sub, drum('shaker', T((0.08 if j % 2 else 0.05) * vol)), pan=0.35)
+        for j in range(beats * sub): S.add(at + j * b / sub, drum('shaker', T((0.09 if j % 2 else 0.06) * vol)), pan=0.35)
         if TALK:
             S.add(at, drum('kick', 0.12 * vol)); continue
-        for j in range(beats): S.add(at + j * b, drum('taiko', (0.2 if j == 0 else 0.11) * vol), pan=-0.15)
-        for j in kicks: S.add(at + j * b, drum('kick', 0.24 * vol))
-        for j in snares: S.add(at + j * b, drum('snare', 0.36 * vol), pan=0.12)
-        if fills and k % 4 == 3:
-            for i in range(8): S.add(at + (beats - 1) * b + i * b / 8, drum('tomhi' if i < 4 else 'tom', (0.14 + 0.025 * i) * vol), pan=(-0.3, 0.3)[i % 2])
+        fill = fills and k % 4 == 3
+        for j in range(beats * 4):                                    # the double kick rolling
+            if fill and j >= (beats - 1) * 4: break
+            S.add(at + j * b / 4, drum('kick', (0.12 if j % 2 == 0 else 0.085) * vol))
+        for j in range(beats): S.add(at + j * b, drum('taiko', (0.24 if j == 0 else 0.14) * vol), pan=-0.15)
+        for j in kicks: S.add(at + j * b, drum('kick', 0.26 * vol))
+        for j in snares: S.add(at + j * b, drum('snare', 0.4 * vol), pan=0.12)
+        for j in range(beats * 4):                                    # ghost snares
+            if j % 4 == 3 and not fill: S.add(at + j * b / 4, drum('snare', 0.07 * vol), pan=0.12)
+        if k % 4 == 0: S.add(at, cymbal(0.08 * vol, 1.6), pan=(0.3, -0.3)[k // 4 % 2])
+        if fill:
+            for i in range(8): S.add(at + (beats - 1) * b + i * b / 8, drum(('snare', 'tomhi', 'tomhi', 'tom')[i // 2] if i < 6 else 'tom', (0.16 + 0.03 * i) * vol), pan=(-0.3, 0.3)[i % 2])
+
+def tension(S, t, b, bars, beats=4, notes=(86, 87), vol=1.0):
+    """High strings trembling all the way through, quietly: there is never a moment to breathe."""
+    for j in range(int(bars * beats * 4)): S.add(t + j * b / 4, stab(notes[j % 2], b / 4 * 0.9, vol=T(0.016 * vol)), pan=(-0.45, 0.45)[j % 2])
+
+def line(S, t, b, notes, layers, talk_vol=0.04):
+    """dread_kit's line, with a bright brass doubling an octave up on top (or in unison, if that would be too high)."""
+    top = max([m for m, d in notes if m is not None] or [0]) + layers[0][1]
+    sh = layers[0][1] + (12 if top + 12 <= 93 else 0)
+    return _line(S, t, b, notes, list(layers) + [(brass, sh, 0.07, 0.35)], talk_vol)
 
 def drive(S, t, b, roots, riff, acc, vol=1.0, beats=4, unit=None):
-    """The pattern (as pattern() in dread_kit), one root per bar, at any bar length: unit is the length of one step."""
+    """The pattern (as pattern() in dread_kit), one root per bar, at any bar length: unit is the length of one step.
+    In the fight the bass churns in twice the notes (each step struck twice), and every second bar ends on a hit:
+    the whole band stabbing the root together on the last step."""
     unit = unit or b / 2; bv, sv = (0.75, 0.5) if TALK else (1.0, 1.0); bar = len(riff) * unit
     for k, r in enumerate(roots):
         for i, iv in enumerate(riff):
             if iv is None: continue
             at = t + k * bar + i * unit; a = 1.0 if acc[i] else 0.62
-            S.add(at, pluckbass(r + iv - 12, unit * 0.8, vol=0.095 * vol * a * bv))
+            if TALK: S.add(at, pluckbass(r + iv - 12, unit * 0.8, vol=0.095 * vol * a * bv))
+            else:
+                for h in (0, 1): S.add(at + h * unit / 2, pluckbass(r + iv - 12, unit / 2 * 0.85, vol=0.09 * vol * (a if h == 0 else 0.7)))
             S.add(at, stab(r + iv + 12, unit * 0.7, vol=0.1 * vol * a * sv), pan=(-0.3, 0.3)[i % 2])
             if not TALK and acc[i]: S.add(at, brass(r + iv, unit * 0.6, vol=0.05 * vol), pan=0.1)
+        if not TALK and k % 2 == 1:                                    # the band hit
+            at = t + k * bar + (len(riff) - 1) * unit
+            for m in (r - 12, r, r + 7, r + 12): S.add(at, brass(m, unit * 0.9, vol=0.07 * vol), pan=-0.1)
+            S.add(at, stab(r + 24, unit * 0.8, vol=0.06 * vol), pan=0.3); S.add(at, drum('taiko', 0.3 * vol), pan=-0.1)
 
 def jingle_hit(S, roots, choir_notes):
     if not fight(): return
@@ -98,7 +125,7 @@ BOAR_TALK = [
 
 def boar():
     np.random.seed(3101)
-    b = 60 / 160; bar = 4 * b; INTRO = 3; BARS = 36
+    b = 60 / 176; bar = 4 * b; INTRO = 3; BARS = 36
     S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
     B = lambda n: t0 + (n - 1) * bar
     def roar(t, vol=0.3):
@@ -140,7 +167,8 @@ def boar():
     for k in (33, 34, 35): call(S, B(k) + 2 * b, b, up(PCALL, 2), 1.0)
     roar(B(33), 0.26); roll_in(S, B(36) + 2 * b, 2, b)
     talk(S, B(1), b, BOAR_TALK + BOAR_TALK + BOAR_TALK[:1])          # nine exchanges: 36 bars
-    finish(S, 'Boss_Great_Boar', t0, END, drive=4.6, gain=0.69, talk_gain=0.73)
+    tension(S, t0, b, BARS, 4, (86, 87))
+    finish(S, 'Boss_Great_Boar', t0, END, drive=5.2, gain=0.72, talk_gain=0.73)
 
 # ------------------------------------------------------------------ Parl
 A4, B4, C5, D5, Ds5, E5, G4, Gs4, Fs4, E4 = 69, 71, 72, 74, 75, 76, 67, 68, 66, 64
@@ -208,7 +236,8 @@ def parl():
     for k in (27, 28): call(S, B(k), e, HOME[:4], 1.1)
     roll_in(S, B(28) + 2 * b, 2, b)
     talk(S, B(1), b, PARL_TALK + PARL_TALK[:3])                      # seven exchanges of four bars: 28 bars
-    finish(S, 'Boss_Parl', t0, END, drive=4.6, gain=0.74, talk_gain=0.6)
+    tension(S, t0, b, BARS, 4, (81, 82))
+    finish(S, 'Boss_Parl', t0, END, drive=5.2, gain=0.8, talk_gain=0.6)
 
 # ------------------------------------------------------------------ the Daughter of the Wells
 FE = [(83, 1), (79, .5), (76, .5), (79, 1), (83, 2), (84, 1), (83, .5), (81, .5), (79, 1), (78, 1), (79, 1), (76, 2)]
@@ -226,7 +255,7 @@ DAUGHTER_TALK = [
 
 def daughter():
     np.random.seed(3103)
-    b = 60 / 156; bar = 3 * b; INTRO = 2; BARS = 48
+    b = 60 / 176; bar = 3 * b; INTRO = 2; BARS = 48
     S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
     B = lambda n: t0 + (n - 1) * bar
     pat = lambda t, roots, vol=1.0: drive(S, t, b, roots, WRIFF, WACC, vol)
@@ -239,7 +268,7 @@ def daughter():
     # 1-16: her lament broad on strings and horns, over the waltz
     A = [52, 52, 60, 60, 59, 59, 52, 52, 57, 57, 59, 59, 59, 59, 52, 52]
     pat(B(1), A); drm(B(1), 16); voices(S, B(1), bar, [r - 12 for r in A])
-    line(S, B(1), b, broad(FE + FE2), [(strings, 0, 0.12, 0.2), (horn, -12, 0.2, -0.15), (choir, -12, 0.05, 0.0)])
+    line(S, B(1), b, (FE + FE2 + FE + FE2), [(strings, 0, 0.12, 0.2), (horn, -12, 0.2, -0.15), (choir, -12, 0.05, 0.0)])
     tremble(S, B(9), b, 6, notes=(88, 89), vol=0.8)
     if fight(): S.add(B(9), cymbal(0.08, 2), pan=-0.3)
     # 17-24: Tou's minuet on low brass and men's voices, the bells chiming it back
@@ -250,7 +279,7 @@ def daughter():
     # 25-40: her lament a semitone up, in F minor, pulling against the well
     C = [r + 1 for r in A]
     pat(B(25), C, 1.1); drm(B(25), 16, 1.1); voices(S, B(25), bar, [r - 12 for r in C], 1.2)
-    line(S, B(25), b, up(broad(FE + FE2), 1), [(brass, 0, 0.2, -0.15), (strings, 12, 0.1, 0.2), (menchoir, -12, 0.1, 0.1)])
+    line(S, B(25), b, up((FE + FE2 + FE + FE2), 1), [(brass, 0, 0.2, -0.15), (strings, 12, 0.1, 0.2), (menchoir, -12, 0.1, 0.1)])
     if fight(): S.add(B(25), cymbal(0.11, 2.5), pan=0.3); S.add(B(33), cymbal(0.09, 2), pan=-0.3)
     # 41-48: back in E minor: E against F hammered; her lament's first notes called; a roll back
     Dq = [52, 53, 52, 53, 52, 53, 52, 52]
@@ -258,14 +287,15 @@ def daughter():
     for k in (41, 43, 45): call(S, B(k), b, [(83, 1), (79, .5), (76, .5), (79, 1), (84, 2), (83, 1)], 1.0 + 0.05 * (k - 41))
     roll_in(S, B(48), 3, b)
     talk(S, B(1), b, DAUGHTER_TALK + DAUGHTER_TALK + DAUGHTER_TALK[:1])   # nine exchanges: 144 beats
-    finish(S, 'Boss_Daughter_Wells', t0, END, drive=4.6, gain=0.68, talk_gain=0.63)
+    tension(S, t0, b, BARS, 3, (88, 89))
+    finish(S, 'Boss_Daughter_Wells', t0, END, drive=5.2, gain=0.72, talk_gain=0.63)
 
 # ------------------------------------------------------------------ the Lady of the Woods
 LF1 = [(84, .5), (81, .5), (77, .5), (81, .5), (84, 1), (86, .5), (84, .5), (82, .5), (81, .5), (79, .5), (81, .5), (77, 2)]
 LF2 = [(86, .5), (84, .5), (82, .5), (81, .5), (79, 1), (84, 1), (81, .5), (77, .5), (79, .5), (76, .5), (77, 2)]
-THEME = broad(LF1 + LF2)                                             # 8 bars
+THEME = LF1 + LF2 + LF1 + LF2                                        # 8 bars: her theme at full speed, twice
 TEMPER = [({81: 80, 86: 85}.get(m, m), d) for m, d in THEME]         # her temper: F minor
-SECOND = broad(LF2 + LF1)
+SECOND = LF2 + LF1 + LF2 + LF1
 SPROUT = [(77, .25), (80, .25), (84, .25), (89, 1.25)]
 LRIFF = (0, 0, 12, 0, 0, 13, 12, 7)                                  # F F F' F F Gb' F' C: her stomp
 LJRIFF = (0, 0, 12, 0, 0, 12, 7, 0)                                  # ... in F major
@@ -279,7 +309,7 @@ LADY_TALK = [
 
 def lady():
     np.random.seed(3104)
-    b = 60 / 144; bar = 4 * b; INTRO = 3; BARS = 32
+    b = 60 / 168; bar = 4 * b; INTRO = 3; BARS = 32
     S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
     B = lambda n: t0 + (n - 1) * bar
     pat = lambda t, roots, vol=1.0, riff=LRIFF: drive(S, t, b, roots, riff, LACC, vol)
@@ -326,7 +356,8 @@ def lady():
     if fight(): S.add(B(25), cymbal(0.12, 2.5), pan=-0.3); snort(S, B(32), 0.18)
     roll_in(S, B(32) + 2 * b, 2, b)
     talk(S, B(1), b, LADY_TALK + LADY_TALK)
-    finish(S, 'Boss_Lady_Woods', t0, END, drive=4.6, gain=0.66, talk_gain=0.66)
+    tension(S, t0, b, BARS, 4, (84, 85))
+    finish(S, 'Boss_Lady_Woods', t0, END, drive=5.2, gain=0.7, talk_gain=0.66)
 
 # ------------------------------------------------------------------ the Seafarers
 G4, Ab4, Bb4, C5, Db5, Eb5, F5, G5, Ab5, Bb5, C6 = 67, 68, 70, 72, 73, 75, 77, 79, 80, 82, 84
@@ -392,7 +423,7 @@ def seafarers():
     line(S, B(25), b, up(FANFARE, 5) + FANFARE, [(brass, 0, 0.22, -0.15), (strings, 12, 0.09, 0.25), (menchoir, -12, 0.1, 0.0)])
     if fight(): S.add(B(25), cymbal(0.1, 2.5), pan=-0.3)
     talk(S, B(1), b, SEA_TALK + SEA_TALK)
-    finish(S, 'Battle_Seafarers', t0, END, drive=4.6, gain=0.8, talk_gain=0.7)
+    finish(S, 'Battle_Seafarers', t0, END, drive=5.2, gain=0.82, talk_gain=0.7)
 
 # ------------------------------------------------------------------ Meneswa
 _MT = [[(72, 2), (78, 1)], [(77, 1.5), (75, .5), (73, 1)], [(72, 1), (73, 1), (75, 1)], [(73, 3)],
@@ -413,7 +444,7 @@ MENESWA_TALK = [
 
 def meneswa():
     np.random.seed(3106)
-    b = 60 / 152; bar = 4 * b; INTRO = 3; BARS = 36
+    b = 60 / 172; bar = 4 * b; INTRO = 3; BARS = 36
     S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
     B = lambda n: t0 + (n - 1) * bar
     pat = lambda t, roots, vol=1.0: drive(S, t, b, [r - 12 for r in roots], MRIFF2, MACC2, vol)
@@ -475,7 +506,8 @@ def meneswa():
     for k in (33, 34, 35): call(S, B(k), b, TRI + TRI, 1.1 + 0.05 * (k - 33)); toll(B(k))
     roll_in(S, B(36) + 2 * b, 2, b)
     talk(S, B(1), b, MENESWA_TALK + MENESWA_TALK + MENESWA_TALK[:1])   # nine exchanges: 36 bars
-    finish(S, 'Boss_Meneswa', t0, END, drive=4.6, gain=0.84, talk_gain=0.67)
+    tension(S, t0, b, BARS, 4, (84, 90))
+    finish(S, 'Boss_Meneswa', t0, END, drive=5.2, gain=0.74, talk_gain=0.67)
 
 ALL = dict(boar=boar, parl=parl, daughter=daughter, lady=lady, seafarers=seafarers, meneswa=meneswa)
 if __name__ == '__main__':
