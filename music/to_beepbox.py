@@ -126,6 +126,7 @@ SONGS = {
     'Battle_Seafarers': ('boss_dread16.py', 'seafarers', 60 / 156, 4, 4),
     'Boss_Great_Boar':  ('boss_dread16.py', 'boar', 60 / 176, 4, 4),
     'Boss_Meneswa':     ('boss_dread16.py', 'meneswa', 60 / 172, 4, 4),
+    'Boss_Meneswa_Unmasked': ('boss_dread16.py', 'meneswa2', 60 / 184, 4, 4),
     'Battle_Salt_Marsh': ('battle_dread16.py', 'marsh', 60 / 140, 4, 4),
     'Battle_Lava_Tubes': ('battle_dread16.py', 'tubes', 60 / 120, 4, 4),
     'Battle_Lava_Tube_Country': ('battle_dread16.py', 'country', 60 / 144, 4, 4),

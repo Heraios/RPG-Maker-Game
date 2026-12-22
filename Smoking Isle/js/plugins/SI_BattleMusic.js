@@ -24,7 +24,7 @@
  * @param Talk Versions
  * @desc Battle tracks that have a Talk version (the same name with _Talk on the
  * end). While the party talks, the music switches to it at the same spot.
- * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country, Battle_Lava_Tubes, Miniboss_Lava_Tubes, Battle_Salt_Marsh, Miniboss_Salt_Marsh, Battle_Grasslands, Miniboss_Grasslands, Battle_Laurel_Forest, Miniboss_Laurel_Forest, Battle_Highlands, Miniboss_Highlands, Battle_Shore, Miniboss_Shore, Battle_Sea_Cliffs, Miniboss_Sea_Cliffs, Battle_Volcanic_Desert, Miniboss_Volcanic_Desert, Battle_Snowy_Peak, Miniboss_Snowy_Peak, Battle_Crater_Lake, Miniboss_Crater_Lake, Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods, Boss_Meneswa, Battle_Seafarers
+ * @default Battle_Lava_Tube_Country, Miniboss_Lava_Tube_Country, Battle_Lava_Tubes, Miniboss_Lava_Tubes, Battle_Salt_Marsh, Miniboss_Salt_Marsh, Battle_Grasslands, Miniboss_Grasslands, Battle_Laurel_Forest, Miniboss_Laurel_Forest, Battle_Highlands, Miniboss_Highlands, Battle_Shore, Miniboss_Shore, Battle_Sea_Cliffs, Miniboss_Sea_Cliffs, Battle_Volcanic_Desert, Miniboss_Volcanic_Desert, Battle_Snowy_Peak, Miniboss_Snowy_Peak, Battle_Crater_Lake, Miniboss_Crater_Lake, Boss_Great_Boar, Boss_Parl, Boss_Daughter_Wells, Boss_Lady_Woods, Boss_Meneswa, Boss_Meneswa_Unmasked, Battle_Seafarers
  *
  * @param Talk Fade
  * @desc Seconds for the switch between the battle music and its Talk version.
@@ -103,6 +103,9 @@
  * turns. When anyone is hurt (the party hits an enemy, an enemy attacks or
  * lashes out), the full music comes back in at the same spot. Bosses,
  * minibosses and the Seafarers work the same way, if their track is listed.
+ * If an event changes the music mid-fight (Play BGM: Meneswa's second phase),
+ * the new track's Talk version is loaded at once; an event's Fadeout BGM fades
+ * the Talk version out with it.
  *
  * Script call: SmokingIsle.BattleMusic.choose()  the track the current troop
  *              would get (for checking).
@@ -248,6 +251,25 @@ SmokingIsle.BattleMusic = SmokingIsle.BattleMusic || {};
     $.dropTalk = function() {
         if ($.talk) $.talk.buffer.stop();
         $.talk = null;
+    };
+
+    // An event changes the music mid-fight (Meneswa's second phase): get the new track's Talk version ready.
+    var _AudioManager_playBgm = AudioManager.playBgm;
+    AudioManager.playBgm = function(bgm, pos) {
+        _AudioManager_playBgm.call(this, bgm, pos);
+        if ($gameParty && $gameParty.inBattle()) $.prepareTalk();
+    };
+
+    // An event fades the music out mid-fight: the Talk version, if it is playing, fades out with it.
+    var _AudioManager_fadeOutBgm = AudioManager.fadeOutBgm;
+    AudioManager.fadeOutBgm = function(duration) {
+        var t = $.talk;
+        if (t && t.on) {
+            t.on = false; $.talk = null;
+            t.buffer.fadeOut(duration);
+            setTimeout(function() { t.buffer.stop(); }, duration * 1000 + 50);
+        }
+        _AudioManager_fadeOutBgm.call(this, duration);
     };
 
     var _Game_Action_applyTalk = Game_Action.prototype.applyTalk;

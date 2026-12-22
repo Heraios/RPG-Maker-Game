@@ -1788,7 +1788,10 @@ end, she yields.
 - **Phase 2:** 750 / 27 / 16 / 48 (MAT 28). **Moves:** Ahihari (fire, random hits); Keriben (heavy earth); Flaying
   Strike; Mea-uhagun (the whole party's turns pushed back); Mock; Tiho-uhagun (when hurt).
 - **Talk:** to come.
-- **Tactics (tier 3).** Her music is her boss theme, *Boss_Meneswa* (her own theme made brutal), with a Talk version.
+- **Tactics (tier 3).** Her music is her boss theme, *Boss_Meneswa* (her own theme made brutal, cold and military), with a Talk
+  version. As she changes, the music fades to near-silence (the *Embers* background sound: a heartbeat and the fire)
+  while she tears off her helm, and her second phase theme, *Boss_Meneswa_Unmasked*, bursts in on "Burn all of it!":
+  her mothers' eyes, the Dark Lady as cold rain and the Red Lady as fire. It has a Talk version too.
 
 **Remembered**
 - *Insight 1:* "The Princess. Thenmy's sister. She hates everything here."

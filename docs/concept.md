@@ -3131,7 +3131,7 @@ Troops 80–97 (test 67). **Talk for the bosses is still to do.**
 | 91–92 | Officer's Guard: Officer, Axeman, Champion; Officer, Axemen*2, Priest (+ a hidden Axeman) |
 | 93–95 | Horseman; Horsemen*2; Horseman, Marines*2 (open ground only) |
 | 96 | Boss: Lady of the Sword (music Battle_Seafarers) |
-| 97 | Boss: Meneswa (music Boss_Meneswa). Immortal throughout; at half Health she becomes phase 2 at full Health; at the end she yields: switch 10 "Meneswa surrendered (Act 5)" and the battle breaks off |
+| 97 | Boss: Meneswa (music Boss_Meneswa). Immortal throughout; at half Health she becomes phase 2 at full Health (the music fades out under the Embers sound while she tears off her helm, then Boss_Meneswa_Unmasked plays); at the end she yields: switch 10 "Meneswa surrendered (Act 5)" and the battle breaks off |
 
 | Enemy | HP / MP / Atk / Def / Spirit / Resolve / Speed / Luck | EXP | Moves |
 |---|---|---|---|

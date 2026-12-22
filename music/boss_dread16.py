@@ -23,15 +23,22 @@
 # Battle_Seafarers (C phrygian at 156; any fight with Seafarers): the drill: the pattern hammering C with Thenmy's dark
 #   D flat; the snare drilled in sixteenths, the kick marching; the Seafarer fanfare as cold brass calls, then in full
 #   on low brass and men's voices; the drill alone with the fanfare's runs on a piccolo; everything, a fourth up.
-# Boss_Meneswa (C minor at 172; the Princess, Act 5): her own theme (Thenmy's noble fifth twisted into a tritone, C up
-#   to G flat, falling through his dark D flat) taken out of its slow waltz and made brutal. The pattern: C hammered
-#   with the tritone leaping out of it (C C G-flat C C D-flat C G-flat); the kick in double sixteenths, the snare and
-#   organ chords cracking on two and four, a war drum on every beat, bells tolling on the tritones. Her theme on organ
-#   and low brass; her army's drill, the Seafarer fanfare, on low brass and men's voices over the drilled snare; her
-#   theme high on the choir with strings shivering and the bells; then unmasked (her mother's blood): Thenmy's fifth
-#   called and answered by her tritone, fire roaring, and her theme a step up in C-sharp minor; the tritone hammered.
+# Boss_Meneswa (C minor at 172; the Princess, Act 5, her first phase): her own theme (Thenmy's noble fifth twisted into
+#   a tritone, C up to G flat, falling through his dark D flat) taken out of its slow waltz: cold, controlled and
+#   military. The pattern: C hammered with the tritone leaping out of it (C C G-flat C C D-flat C G-flat); the kick in
+#   double sixteenths, organ chords cracking on two and four, bells tolling. Her theme broad on the full choir; her
+#   army's drill, the Seafarer fanfare, over the drilled snare; her theme high on the choir with the bells; a drop with
+#   her army's call answered by her tritone; her theme broad a step up in C-sharp minor; the tritone hammered.
 #   Jingle: the bell tolling twice over an organ drone, and the tritone slashed on the brass.
-# Usage: python3 boss_dread16.py boar parl daughter lady seafarers meneswa   (TALK=1 for the Talk versions)
+# Boss_Meneswa_Unmasked (C minor at 184; her second phase, from the moment she tears off her helm): no build, she is
+#   already burning: a crash and her tritone screamed on brass and choir. The pattern spits Thenmy's fifth after the
+#   tritone (C C G-flat C D-flat G-flat C G), in threes. Her theme torn loose at full speed, fire roaring; then her
+#   mothers' eyes, the Lady of the Mountains as the Dark Lady and the Red Lady: the dark eye (half time, cold rain
+#   falling on bells and harp, her theme low on the men's choir) and the red eye (double time, her own army's fanfare
+#   cut to tritones and screamed, Thenmy's fifth answered every time by her tritone, fire); a drop to fire, heartbeat
+#   and rain; the biggest climax of all, her theme broad a whole step up in D minor with rain and fire together;
+#   C against G flat hammered. Before it, troop 97 fades her first theme out under Embers (embers16.py), near-silence.
+# Usage: python3 boss_dread16.py boar parl daughter lady seafarers meneswa unmasked   (TALK=1 for the Talk versions)
 import sys; sys.path.insert(0, '.')
 import numpy as np
 from synth16 import *
@@ -611,12 +618,12 @@ def meneswa():
         for m in (48, 54, 60): S.add(bar, brass(m, 1.6, vol=0.12), pan=-0.1)
     call(S, bar, b, TRI + TRI, 1.1)
     pat(2 * bar, [60], 0.7)
-    # the build (eight bars): her pattern low in the dark, the organ drone, the bell tolling, the fire catching; swelling
+    # the build (eight bars): her pattern low in the dark, the organ drone, the bell tolling, her army's call; swelling
     R0 = J0 * bar
     rise(S, R0, b, [60, 60, 61, 60, 60, 60, 61, 60], 4, pat)
     S.add(R0, organ(36, 8 * bar, vol=T(0.05))); S.add(R0, organ(42, 8 * bar, vol=T(0.03)))
     for k in (0, 2, 4, 6): toll(R0 + k * bar, 60, 0.07)
-    call(S, R0 + 3 * bar, b, TRI, 0.7); fire(R0 + 4 * bar, 16, 0.07)
+    call(S, R0 + 3 * bar, b, TRI, 0.7); call(S, R0 + 5 * bar, b, FCALL, 0.7)
     talk(S, R0, b, MENESWA_TALK[2:])
     # 1-8: the explosion: her theme sung out broad by the full choir, organ and brass
     boom(S, B(1), 60)
@@ -635,18 +642,16 @@ def meneswa():
     line(S, B(17), b, MTHEME, [(choir, 0, 0.1, 0.0), (strings, 12, 0.08, 0.3), (brass, 0, 0.14, -0.2)])
     seq(S, [(m + 12 if m in (78, 71, 80) else None, d) for m, d in MTHEME], b, B(17), lambda m, d: bell(m, 1.2, vol=T(0.06)), pan=-0.4)
     tremble(S, B(21), b, 4, notes=(84, 85))
-    # 25-28: the drop, unmasked: Thenmy's fifth called and her tritone answering in the dark; the fire; building
+    # 25-28: the drop: her army's fanfare called in the dark, her tritone answering; the bells; building
     rise(S, B(25), b, [60, 60, 61, 61], 4, pat)
     for k in (25, 26):
-        call(S, B(k), b, FIFTH, 0.7, 12); call(S, B(k) + 2 * b, b, up(TRI, 1), 1.0)
-    fire(B(26), 12, 0.1)
-    # 29-36: the climax: her theme a step up in C-sharp minor, broad and huge; fire roaring; the bells
+        call(S, B(k), b, FCALL, 0.7); call(S, B(k) + 2 * b, b, up(TRI, 1), 1.0); toll(B(k), 61, 0.06)
+    # 29-36: the climax: her theme a step up in C-sharp minor, broad and huge; the bells
     boom(S, B(29), 61, 1.1)
     U = [61, 61, 62, 62, 61, 61, 62, 62]
     pat(B(29), U, 1.15); drm(B(29), 8, 1.15); chords(B(29), A, 1.2, shift=1); big_choir(S, B(29), bar, U, 'mmMMmmMM', 1.2, b=b)
     anthem(S, B(29), b, up(HALF, 1), 1.1)
     for k in (29, 31, 33, 35): toll(B(k), 73, 0.07)
-    fire(B(31), 8, 0.1)
     # 37-40: back in C minor: the tritone hammered, the bell tolling; the swell back to the top
     Dq = [60, 60, 61, 60]
     pat(B(37), Dq, 1.15); drm(B(37), 3, 1.15); chords(B(37), Dq, 1.2); voices(S, B(37), bar, [r - 24 for r in Dq], 1.2)
@@ -656,6 +661,94 @@ def meneswa():
     tension(S, t0, b, BARS, 4, (84, 90))
     finish(S, 'Boss_Meneswa', t0, END, drive=7.0, gain=0.88, talk_gain=0.74)
 
-ALL = dict(boar=boar, parl=parl, daughter=daughter, lady=lady, seafarers=seafarers, meneswa=meneswa)
+# ------------------------------------------------------------------ Meneswa unmasked (her second phase)
+MRIFF3 = (0, 0, 6, 0, 1, 6, 0, 7)                                    # C C Gb C Db Gb C G: the tritone, then Thenmy's fifth spat out
+MACC3 = (1, 0, 0, 1, 0, 0, 1, 0)                                     # in threes: 3-3-2
+DFAN = [({67: 66, 79: 78}.get(m, m), d) for m, d in FANFARE]          # the Seafarer fanfare, its fifths cut to tritones
+RAIN = [87, 84, 80, 79, 75, 72, 68, 67]                              # the Dark Lady's eye: rain falling
+UNMASKED_TALK = [
+    ([(72, 1), (78, 1), (79, 1), (84, 5)], [(54, 1), (48, 1), (54, 2), (48, 4)]),                # C Gb G C?    Gb C Gb C
+    ([(84, 1), (79, 1), (75, 1), (72, 1), (79, 4)], [(49, 2), (48, 1), (54, 1), (53, 4)]),       # Thenmy's fifth  Db C Gb F
+    ([(75, 1), (77, 1), (79, 1), (80, 5)], [(54, 2), (54, 2), (48, 4)]),                         # Eb F G Ab?   Gb Gb C
+    ([(80, 1), (79, 1), (75, 1), (72, 1), (72, 4)], [(48, 1), (54, 1), (48, 2), (47, 4)]),       # Ab G Eb C C  C Gb C B
+]
+
+def meneswa2():
+    np.random.seed(3107)
+    b = 60 / 184; bar = 4 * b; INTRO = 2; BARS = 40
+    S = Stereo((INTRO + BARS) * bar); END = (INTRO + BARS) * bar; t0 = INTRO * bar
+    B = lambda n: t0 + (n - 1) * bar
+    pat = lambda t, roots, vol=1.0: drive(S, t, b, [r - 12 for r in roots], MRIFF3, MACC3, vol)
+    def drm(t, bars, vol=1.0, drill=False, half=False):
+        vol *= 0.78                                                  # the drums a touch under the rest: this one is all voices
+        if half: boss_drums(S, t, b, bars, vol=vol, kicks=(0, 2.5), snares=(2,))
+        else: boss_drums(S, t, b, bars, vol=vol, kicks=(0, 0.25, 1, 1.25, 2, 2.25, 3, 3.25), snares=(1, 3))
+        if TALK or not drill: return
+        for k in range(bars):
+            for j in range(16): S.add(t + k * bar + j * b / 4, drum('snare', (0.1 if j % 2 == 0 else 0.05) * vol), pan=0.15)
+    def chords(t, roots, vol=1.0, shift=0):                         # organ chords cracking on two and four
+        for k, r in enumerate(roots):
+            for j in (1, 3):
+                for m in MCH[r]: S.add(t + k * bar + j * b, organ(m + shift, b * 0.45, vol=T(0.035 * vol)), pan=(-0.3, 0.3)[j // 2])
+    def fire(t, beats=4, vol=0.1):                                  # the forests burning: a roar swelling
+        n = int(beats * b * SR); x = lowpass(np.random.uniform(-1, 1, n), 1400)
+        tt = np.arange(n) / SR; crackle = (np.random.uniform(0, 1, n) > 0.996) * np.random.uniform(-1, 1, n) * 3
+        S.add(t, (x * 2 + crackle) * np.sin(np.pi * tt / tt[-1]) ** 2 * vol * (0.3 if TALK else 1), pan=0.2)
+    def rain(t, bars, vol=1.0, shift=0):                            # the Dark Lady's eye: cold drops falling, bell and harp
+        for j in range(bars * 16):
+            m = RAIN[j % 8] + shift; at = t + j * b / 4
+            S.add(at, (bell if j % 2 == 0 else harp)(m, 0.5, vol=T(0.035 * vol)), pan=(-0.45, 0.45)[(j // 2) % 2])
+    def scream(t, notes=TRI, vol=1.0):                              # her tritone screamed: brass and choir up high
+        if not fight(): return
+        seq(S, notes, b, t, lambda m, d: brass(m + 12, d * 0.95, vol=0.16 * vol), pan=-0.15)
+        seq(S, notes, b, t, lambda m, d: choir(m + 12, d * 0.95 + 0.3, vol=0.1 * vol), pan=0.15)
+    # the opening (two bars): no build, she is already burning: a crash, her tritone screamed, the fire roaring up
+    boom(S, 0, 60, 1.2); scream(0.02, TRI + TRI)
+    fire(bar * 0.5, 6, 0.14); pat(bar, [60], 0.9); roll_in(S, bar + 2 * b, 2, b)
+    # 1-8: her theme torn loose: at full speed on brass and choir over the burning pattern, organ cracking, fire
+    boom(S, B(1), 60)
+    pat(B(1), MROOTS, 1.05); drm(B(1), 8, 1.05); chords(B(1), MROOTS, 1.2); big_choir(S, B(1), bar, MROOTS, 'mMmMMMMm', b=b, chant=(0, 0.75, 1.5, 2, 3))
+    line(S, B(1), b, MTHEME, [(brass, 0, 0.22, -0.15), (choir, 0, 0.1, 0.0), (menchoir, -12, 0.14, 0.1), (strings, 12, 0.08, 0.3)])
+    fire(B(3), 8, 0.08); fire(B(7), 8, 0.1)
+    # 9-16: the dark eye (the Dark Lady, her mother as rain): the drums dropping to half time, cold rain falling,
+    #   her theme low on the men's choir and low brass, the high choir cold and still
+    Bq = [60, 60, 56, 56, 61, 61, 55, 55]
+    pat(B(9), Bq, 0.95); drm(B(9), 8, 0.95, half=True); rain(B(9), 8)
+    big_choir(S, B(9), bar, Bq, 'mmMMMMMM', 0.9)
+    line(S, B(9), b, MTHEME, [(menchoir, -12, 0.2, 0.1), (brass, -12, 0.16, -0.15), (strings, 0, 0.06, 0.3)])
+    # 17-24: the red eye (the Red Lady, her mother as fire): double time, the fanfare of her own army cut to tritones
+    #   and screamed on the brass over the drilled snare, Thenmy's fifth answered every time by her tritone, fire
+    C = [60, 56, 58, 60, 65, 61, 63, 55]
+    pat(B(17), C, 1.1); drm(B(17), 8, 1.1, drill=True); voices(S, B(17), bar, [r - 24 for r in C], 1.2)
+    big_choir(S, B(17), bar, C, 'mMMmmMMM', 0.8, b=b, chant=(0, 0.75, 1.5, 2, 3))
+    line(S, B(17), b, DFAN + DFAN, [(brass, 0, 0.22, -0.15), (menchoir, -12, 0.16, 0.15), (horn, -12, 0.12, 0.3)])
+    for k in (20, 24): call(S, B(k) + 2 * b, b, FIFTH, 0.7, 12); scream(B(k) + 3 * b, [(72, .25), (78, .75)], 0.9)
+    fire(B(17), 16, 0.1); fire(B(21), 16, 0.12)
+    # 25-28: the drop: only the fire, her heartbeat and the rain; her tritone on the choir alone; building
+    rise(S, B(25), b, [60, 60, 61, 62], 4, pat)
+    rain(B(25), 2, 0.7); fire(B(25), 16, 0.12)
+    if not TALK: seq(S, [(72, 2), (78, 6)], b, B(25), lambda m, d: choir(m, d, vol=0.1), pan=0.0)
+    # 29-36: the climax, the biggest of all: her theme broad a whole step up in D minor on the full choir, brass and
+    #   bells, rain and fire together, her tritone screamed at the end of every phrase
+    boom(S, B(29), 62, 1.2)
+    U = [62, 62, 63, 63, 62, 62, 63, 63]
+    pat(B(29), U, 1.2); drm(B(29), 8, 1.2); chords(B(29), [60, 60, 61, 61, 60, 60, 61, 61], 1.3, shift=2)
+    big_choir(S, B(29), bar, U, 'mmMMmmMM', 1.3, b=b, chant=(0, 0.75, 1.5, 2, 3))
+    anthem(S, B(29), b, up(broad(MTHEME[:9]), 2), 1.2)
+    seq(S, [(m + 12 if m else None, d) for m, d in up(broad(MTHEME[:9]), 2)], b, B(29), lambda m, d: bell(m, 1.0, vol=T(0.05)), pan=-0.4)
+    rain(B(29), 8, 0.6, 2); fire(B(31), 12, 0.1); fire(B(35), 8, 0.12)
+    for k in (32, 36): scream(B(k) + 2 * b, [(74, .5), (80, 1.5)])
+    if fight(): S.add(B(33), cymbal(0.13, 2.5), pan=0.3)
+    # 37-40: C against G flat, hammered: her chord and the tritone's, the fire; the swell back to the top
+    Dq = [60, 54, 60, 54]
+    pat(B(37), Dq, 1.2); drm(B(37), 3, 1.2); voices(S, B(37), bar, [r - 24 for r in Dq], 1.3)
+    big_choir(S, B(37), bar, Dq, 'mmmm', 1.1, b=b, chant=(0, 0.75, 1.5, 2, 3))
+    for k in (37, 38, 39): scream(B(k), TRI + TRI, 1.0 + 0.05 * (k - 37))
+    fire(B(37), 12, 0.12); swell(S, B(40), b, 4, 60)
+    talk(S, B(1), b, UNMASKED_TALK * 2 + UNMASKED_TALK[:2])          # ten exchanges: 40 bars
+    tension(S, t0, b, BARS, 4, (84, 90))
+    finish(S, 'Boss_Meneswa_Unmasked', t0, END, drive=7.0, gain=0.95, talk_gain=0.65)
+
+ALL = dict(boar=boar, parl=parl, daughter=daughter, lady=lady, seafarers=seafarers, meneswa=meneswa, unmasked=meneswa2)
 if __name__ == '__main__':
     for name in (sys.argv[1:] or ALL): ALL[name]()

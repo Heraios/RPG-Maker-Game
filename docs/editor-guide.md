@@ -642,6 +642,12 @@ moment anyone is hurt (the party hits an enemy, an enemy attacks or lashes out).
 **SI_BattleMusic** plugin's *Talk Versions* parameter lists the tracks that have one, and new ones get added there
 as they're made.
 
+**Changing the music mid-fight.** A troop event can change the music with the ordinary commands, and talking keeps
+working: *Play BGM* loads the new track's Talk version, and *Fadeout BGM* fades a playing Talk version out with it.
+Meneswa (troop 97) does this when she changes: *Fadeout BGM* (2 seconds) and *Play BGS* Embers (near-silence: a
+heartbeat and the fire) while she tears off her helm, then *Fadeout BGS* (1 second) and *Play BGM*
+Boss_Meneswa_Unmasked after "Burn all of it!".
+
 Bosses whose defeat matters to the story (the Great Boar's flesh, the Daughter freed, Parl's fate) need
 the story to continue in the event's commands **after** Battle Processing.
 

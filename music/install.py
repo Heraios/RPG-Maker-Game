@@ -1,6 +1,7 @@
 # Copies finished renders into the game and checks how loud they are.
 # Usage, from this folder:  python3 install.py Ritual Mystery          (music: Ritual16.ogg -> audio/bgm/Ritual.ogg)
 #                           python3 install.py --me Victory_Isle         (a jingle: -> audio/me/)
+#                           python3 install.py --bgs Embers              (a background sound: -> audio/bgs/)
 #                           python3 install.py --check Ritual Yoon       (just measure, from the game's folders)
 # Each track goes in as .ogg (with its loop points) and .m4a. Loudness is measured in LUFS (how loud it
 # sounds overall: the soundtrack's songs sit around -7 to -9, the mostly-ambience tracks around -10 to -16)
@@ -18,6 +19,7 @@ def loudness(path):
 def main(args):
     folder, check = 'bgm', False
     if '--me' in args: folder = 'me'; args.remove('--me')
+    if '--bgs' in args: folder = 'bgs'; args.remove('--bgs')
     if '--check' in args: check = True; args.remove('--check')
     for name in args:
         dest = os.path.join(GAME, folder, name + '.ogg')
