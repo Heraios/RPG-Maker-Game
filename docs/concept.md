@@ -646,9 +646,28 @@ reads differently on a replay.
 - (to Falmi, kindly) *"You may approach the throne, Sir Falmi. The throne is a rock today, but the
   principle stands."*
 
+**Aday:** quick, blunt and argumentative; proud of his craft, cites clan rules, and gives in grudgingly
+("Fine. FINE."). Goes quiet when he talks about his grandfather.
+- *"It's craft. Anyone can know what a boat is. Not anyone can build one that floats."*
+- *"Mum says birds. Grandpa says no shells. An egg is a bird AND a shell, so... no. I've thought about this a
+  lot."*
+- (to Thenmy) *"I didn't mean to do that. ...It just happens. It's a Grandpa thing."*
+- (handed something broken) *"Don't throw that away! That's not broken. That's parts."*
+
+**Kathrout:** brisk, precise and pedantic; skips small talk, asks direct questions, then really listens.
+Corrects her own mistakes openly.
+- *"Ah. Allow me, Highness. I have eleven pages on this."*
+- (refusing wine) *"A clear head is the only instrument I own."*
+- *"I was wrong on page forty. I have left the mistake in, with a note."*
+- (offered a meal) *"Thank you. Before I eat it: whose god would I be offending?"*
+
 **Patience:** no voice; actions written as text, often the most emotional "line" in a scene.
 - *Patience sniffs Ghost Yoon's hand that isn't there, and wags anyway.*
 - *Patience growls at Juda. Nobody notices.*
+
+**Ladder:** no voice either; actions written as text, but deadpan where Patience is sincere.
+- *Ladder considers the offer. Ladder eats the offer.*
+- *Ladder is on the roof. There is no ladder.*
 
 **Sample scene: Sib and Yoon at a bothy** (Act 2, after the body; the Yoon lines in brackets are a player
 choice: sweet / funny / uncanny)
