@@ -953,7 +953,7 @@ weapon has a worn tier (Chipped, Cracked, Bent or Gap-Toothed) at about two-thir
 | Knife (jab, thrust, vital, slash) | Shell Knife (3; jab, slash) | Tusk Knife (4; no slash) | Shark-Tooth Knife (5; jab, slash; 30% Bleed) | Obsidian Knife (6) | | Copper Knife (6) | Copper-Silver Knife (6) | Bronze Knife (8) |
 | Paddle-sword (one-handed; slash, chop, bludgeon) | | | Shark-Tooth Paddle (9; 30% Bleed) | Obsidian Paddle (11) | | | | |
 | Spear (jab, thrust, sweep) | | | | Obsidian Spear (10) | Wooden Spear (6); Fire-Hardened Spear (6) | Copper Spear (10) | Copper-Silver Spear (10) | Bronze Spear (13) |
-| Axe (chop, bludgeon) | | | | | Basalt Axe (12) | Copper Axe (12, **one-handed** hatchet) | Copper-Silver Axe (12) | Bronze Axe (15) |
+| Axe (chop, bludgeon) | | | | | Basalt Axe (12) | Copper Axe (12, **one-handed** hatchet) | Copper-Silver Axe (12, one-handed) | Bronze Axe (15) |
 | Club / mace / hammer (bludgeon) | | | | | Ebony Club (9) and Fire-Hardened Ebony Club; Basalt Hammer (13, two-handed); Coral-Studded Club (11); Ceramic Mace (13) | Copper Mace (11) | Copper-Silver Mace (11) | Bronze Mace (14) |
 | Sword (bronze only, plus wood) | | | | | Dragonheart Greatsword (15, two-handed) | | | Bronze Crescent Sword (14; no jab), Bronze Leaf Sword (16) |
 | Staff (jab, vital, bludgeon, sweep) | | | | | Heather Staff (7); Rain-Tree Staff (6, MAT +4); fire-hardened versions of both | | | |
