@@ -23,6 +23,10 @@
  * @desc %1 = the battler who earned an extra turn.
  * @default %1 seizes the moment!
  *
+ * @param Half Turn Message
+ * @desc %1 = the battler whose action cost half a turn.
+ * @default %1 presses on!
+ *
  * @help
  * Requires SI_TurnOrder and SI_DamageTypes (place below them).
  *
@@ -44,6 +48,15 @@
  *          removes Disoriented/Feverish -> Grounded
  *
  * Removing a second-tier state gives the attacker an extra turn right away.
+ * Removing a first-tier state, or landing a critical hit, makes the action
+ * cost half a turn (the user's next turn comes sooner). They don't stack: an
+ * action earns at most one extra turn or one half turn.
+ *
+ * Starting states (states fitting the place or the creature):
+ *   Map note:   <Enemy States: disoriented 40%>   each enemy in a battle on
+ *               this map starts with it (40% chance each; no % = always).
+ *               Several: <Enemy States: wet, smoldering 30%>
+ *   Enemy note: <Start States: wet>   this creature always starts with it.
  *
  * Exceptions (skill / item note):
  *   <Elemental: water>       use water's rules regardless of <Source>
@@ -77,6 +90,7 @@ SmokingIsle.ElementalStates = SmokingIsle.ElementalStates || {};
     $.inflictChance = Number(params['Inflict Chance'] || 100);
     $.feverChance = Number(params['Feverish Lash Out Chance'] || 30);
     $.extraTurnMessage = String(params['Extra Turn Message'] || '%1 seizes the moment!');
+    $.halfTurnMessage = String(params['Half Turn Message'] || '%1 presses on!');
 
     // Each base state, its upgraded form.
     $.UPGRADE = { smoldering: 'enflamed', wet: 'sodden', burdened: 'mired', disoriented: 'feverish' };
@@ -134,13 +148,14 @@ SmokingIsle.ElementalStates = SmokingIsle.ElementalStates || {};
         }
     };
 
-    // Returns true if a second-tier state was removed (extra turn).
+    // Returns 2 if a second-tier state was removed (extra turn), 1 if a
+    // first-tier one was (half turn), else 0.
     $.applyElement = function(target, element) {
         var rule = $.RULES[element];
-        var removedUpgraded = false;
+        var removedUpgraded = 0;
         var upgradedRemove = $.UPGRADE[rule.remove];
         if ($.has(target, rule.remove) || $.has(target, upgradedRemove)) {
-            removedUpgraded = $.has(target, upgradedRemove);
+            removedUpgraded = $.has(target, upgradedRemove) ? 2 : 1;
             target.removeState($.S[rule.remove]);
             target.removeState($.S[upgradedRemove]);
             target.addState($.S[rule.leaves]);
@@ -167,10 +182,9 @@ SmokingIsle.ElementalStates = SmokingIsle.ElementalStates || {};
         var result = target.result();
         if (!result.isHit() || !target.isAlive()) return;
         if (item.siElemental && Math.random() * 100 < $.inflictChance) {
-            if ($.applyElement(target, item.siElemental)) {
-                this.subject()._siExtraTurn = true;
-            }
+            $.reward(this.subject(), $.applyElement(target, item.siElemental));
         }
+        if (result.critical) $.reward(this.subject(), 1);
         (item.siInflict || []).forEach(function(name) {
             $.give(target, name);
         });
@@ -180,6 +194,13 @@ SmokingIsle.ElementalStates = SmokingIsle.ElementalStates || {};
     // Extra turns
     //-------------------------------------------------------------------------
 
+    // 2: an extra turn; 1: a half turn.
+    $.reward = function(battler, level) {
+        if (!battler || !level) return;
+        if (level >= 2) battler._siExtraTurn = true;
+        else battler._siHalfTurn = true;
+    };
+
     var _BattleManager_endTurn = BattleManager.endTurn;
     BattleManager.endTurn = function() {
         var battler = this._ctbActive;
@@ -187,8 +208,12 @@ SmokingIsle.ElementalStates = SmokingIsle.ElementalStates || {};
             this._ctbCost = 0;
             this._logWindow.push('addText', $.extraTurnMessage.format(battler.name()));
             this._logWindow.push('wait');
+        } else if (battler && battler._siHalfTurn && battler.isAlive() && this._ctbCost > 0) {
+            this._ctbCost = Math.floor(this._ctbCost / 2);
+            this._logWindow.push('addText', $.halfTurnMessage.format(battler.name()));
+            this._logWindow.push('wait');
         }
-        if (battler) battler._siExtraTurn = false;
+        if (battler) { battler._siExtraTurn = false; battler._siHalfTurn = false; }
         _BattleManager_endTurn.call(this);
     };
 
@@ -251,6 +276,36 @@ SmokingIsle.ElementalStates = SmokingIsle.ElementalStates || {};
         this._siFeverTurn = false;
         this._siEnflamedSkip = false;
         this._siExtraTurn = false;
+        this._siHalfTurn = false;
+    };
+
+    //-------------------------------------------------------------------------
+    // Starting states: <Enemy States:> on the map, <Start States:> on the enemy
+    //-------------------------------------------------------------------------
+
+    $.parseStarts = function(text) {
+        return String(text).split(',').map(function(part) {
+            var m = /^\s*([a-z]+)\s*(?:(\d+)\s*%)?\s*$/i.exec(part);
+            return m && $.S[m[1].toLowerCase()] ? { name: m[1].toLowerCase(), chance: m[2] ? Number(m[2]) : 100 } : null;
+        }).filter(Boolean);
+    };
+
+    $.startStates = function(enemy) {
+        var out = [], map = $dataMap && /<Enemy States:\s*([^>]+)>/i.exec($dataMap.note || '');
+        var own = /<Start States?:\s*([^>]+)>/i.exec(enemy.enemy().note || '');
+        if (map) out = out.concat($.parseStarts(map[1]));
+        if (own) out = out.concat($.parseStarts(own[1]));
+        return out;
+    };
+
+    var _BattleManager_startBattle = BattleManager.startBattle;
+    BattleManager.startBattle = function() {
+        _BattleManager_startBattle.call(this);
+        $gameTroop.members().forEach(function(enemy) {
+            $.startStates(enemy).forEach(function(st) {
+                if (!enemy.isStateAffected($.S[st.name]) && Math.random() * 100 < st.chance) $.give(enemy, st.name);
+            });
+        });
     };
 
 })(SmokingIsle.ElementalStates);

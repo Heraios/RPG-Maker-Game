@@ -1045,7 +1045,7 @@ not from levels (the Ghost class learns none of them).
 | Burning / Chilling / Cutting / Crushing Touch | Inflict Smoldering / Wet / Disoriented / Burdened (states only, no cycle) |
 | Two-state Touches (6, placeholder names, later) | Inflict two base states |
 | Infernal Touch (late) | Inflicts all four base states |
-| Spirit Surge | Purges every elemental state, leaving the matching one-turn removal states (extra turn if a second tier was purged) |
+| Spirit Surge | Purges every elemental state, leaving the matching one-turn removal states (extra turn if a second tier was purged, otherwise a half turn) |
 | Infernal Surge (late) | Spirit Surge plus MAT/2 damage per state purged |
 | Spiritual Writhe / Infernal Writhe (late) | Upgrade every base state on one target / all enemies |
 | Ghostly Touch | Drains MP |
@@ -1455,6 +1455,7 @@ Islander technology, and the bronze-armed Seafarers don't have it.
 | Conducting Blade | Anyone (metal blade) | 1 | Electric Burn through the blade |
 | Electric Cautery | Anyone | 1 | Stops Bleed and Venom on an ally, at 5% of their max HP |
 | Fire Wire | Anyone | 1 | Light Burn and **Smoldering**: fire in the elemental cycle without magic |
+| Ion Wind | Anyone | 1 | No damage: charged air blows **Wet and Sodden** off (Chilled; an extra turn from Sodden) and leaves **Disoriented**: air in the cycle |
 | Galvanic Jolt | Anyone | All (2+) | Revives a fallen ally at 10% HP |
 | Lightning Bolt | Anyone, with the Golden Disk Pile | All | Heavy electric Burn; can't be dodged; knocks out a Sodden enemy |
 | Live Wire | Anyone | 1 | Electric Burn; ×1.75 against metal-wearing enemies |
@@ -2747,18 +2748,25 @@ items that do physical Burn damage *and* inflict Sodden), an elemental hit does,
 | Earth | Disoriented/Feverish → **Grounded** | Wet → Sodden | Burdened |
 
 **Removing a second-tier state gives the attacker an extra turn** (like SMT's Press Turn), and
-with the turn order they act again immediately.
+with the turn order they act again immediately. **Removing a first-tier state, or landing a critical hit,
+gives a half turn:** the action costs half as much, so the user's next turn comes sooner ("%1 presses on!").
+An action earns at most one of the two, and enemies earn them too.
+
+**Starting states** set up the cycle: a map note `<Enemy States: disoriented 30%>` gives each enemy in a
+battle there a chance of starting with it, and an enemy note `<Start States: wet>` always does. The
+lava-country fights (maps 2 and 3) start some enemies **Disoriented by the fumes**, ready for Spiritual
+Writhe (Feverish) and Keri (an extra turn). Planned: the salt marsh **Wet**, rain **Wet** for everyone.
 
 | State | Effect (placeholder numbers) | Turns |
 |-------|------------------------------|-------|
-| Smoldering | Lose 5% HP per turn | 3 |
-| Enflamed | Lose 12% HP per turn; loses every other turn | 3 |
-| Wet | Takes 15% more physical damage | 3 |
-| Sodden | Takes 35% more physical damage; can't use Magic | 3 |
-| Burdened | AGI −20% | 3 |
-| Mired | AGI −45%; can't use Physical skills or Punch | 3 |
-| Disoriented | Hit −15% | 3 |
-| Feverish | Hit −35%; 30% chance per turn to lash out at a random target (enemies with their own attack) | 3 |
+| Smoldering | Lose 5% HP per turn | 4 |
+| Enflamed | Lose 12% HP per turn; loses every other turn | 4 |
+| Wet | Takes 15% more physical damage | 4 |
+| Sodden | Takes 35% more physical damage; can't use Magic | 4 |
+| Burdened | AGI −20% | 4 |
+| Mired | AGI −45%; can't use Physical skills or Punch | 4 |
+| Disoriented | Hit −15% | 4 |
+| Feverish | Hit −35%; 30% chance per turn to lash out at a random target (enemies with their own attack) | 4 |
 | Cracked | Takes 60% more physical damage (the stone shell shatters) | 1 |
 | Steam | Hit −50% (vision obscured) | 1 |
 | Chilled | AGI −60% (muscles seize) | 1 |
@@ -2800,7 +2808,7 @@ score = rating                          the database rating, as a base
 |---|---|
 | Damage | The real damage formula against that target (Defense, resistances, Wet, metal...), as a share of the target's Health. **+ a bonus if it would knock the target out** |
 | A state | Worth more where it matters: Entangled or Chilled on a fast target, Dazzled on a hard hitter, Despair on a caster. Zero if already there or resisted |
-| Elements | `<Source>` against the cycle: **clearing a tier-2 state (the extra turn) scores very high**; upgrading a state (Wet → Sodden) high; just inflicting a base state a little |
+| Elements | `<Source>` against the cycle: **clearing a tier-2 state (the extra turn) scores very high**; clearing a tier-1 state (a half turn) some; upgrading a state (Wet → Sodden) high; just inflicting a base state a little |
 | Heal | The Health it would actually restore (nothing on an unhurt ally) |
 | Buff / debuff | Worth more on an ally about to act and hit hard, or on the party member who hurts the enemy most |
 | Talk skills | Demand Surrender, Call for Help: as their own rules say (they already win when valid) |

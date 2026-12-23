@@ -424,11 +424,11 @@ SmokingIsle.Ailments = SmokingIsle.Ailments || {};
     $.PURGE = { smoldering: 'steam', wet: 'chilled', burdened: 'cracked', disoriented: 'grounded' };
 
     $.spiritSurge = function(target) {
-        var S = E.S, extra = false;
+        var S = E.S, extra = 0;      // 2: a second tier purged (extra turn); 1: only base states (half turn)
         Object.keys($.PURGE).forEach(function(base) {
             var up = E.UPGRADE[base];
             if (target.isStateAffected(S[base]) || target.isStateAffected(S[up])) {
-                if (target.isStateAffected(S[up])) extra = true;
+                extra = Math.max(extra, target.isStateAffected(S[up]) ? 2 : 1);
                 target.removeState(S[base]);
                 target.removeState(S[up]);
                 target.addState(S[$.PURGE[base]]);
@@ -453,7 +453,7 @@ SmokingIsle.Ailments = SmokingIsle.Ailments || {};
         var item = this.item();
         var result = target.result();
         if (!item || !result.isHit() || !target.isAlive()) return;
-        if (item.siSpiritSurge && $.spiritSurge(target)) this.subject()._siExtraTurn = true;
+        if (item.siSpiritSurge) E.reward(this.subject(), $.spiritSurge(target));
         if (item.siSpiritWrithe) $.spiritWrithe(target);
         var subject = this.subject();
         if (subject.isActor() && this.isPhysical() && this.isDamage() && result.hpDamage > 0) {
