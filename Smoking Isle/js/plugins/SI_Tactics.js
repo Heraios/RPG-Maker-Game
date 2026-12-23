@@ -41,7 +41,8 @@
  *    + states                          worth more where they matter; nothing
  *                                      (a penalty) if already there or resisted
  *    + elements                        <Source> against the cycle: clearing a
- *                                      tier-2 state (an extra turn) scores high
+ *                                      tier-2 state (an extra turn) scores high,
+ *                                      a tier-1 one (a half turn) some
  *    + heals, buffs, cures             only what they'd actually do
  *    + situation                       combos, preferences, grudges (below)
  * 3. It picks by tier: 0 today's dice (minus wasted moves), 1 from its best
@@ -123,7 +124,7 @@ SmokingIsle.Tactics = SmokingIsle.Tactics || {};
     $.enabled = true;
 
     // Scoring weights (placeholders, tuned with the balance sims).
-    $.W = { rating: 4, damage: 1, ko: 30, waste: 12, state: 20, stateBonus: 10, extraTurn: 60, upgrade: 25,
+    $.W = { rating: 4, damage: 1, ko: 30, waste: 12, state: 20, stateBonus: 10, extraTurn: 60, halfTurn: 20, upgrade: 25,
             inflict: 6, buff: 15, cure: 20, followUpAlly: 15, prefers: 30, grudge: 25, pack: 20, sticky: 40,
             setup: 20, comboBuff: 30, comboDamage: 1.3 };
 
@@ -229,7 +230,7 @@ SmokingIsle.Tactics = SmokingIsle.Tactics || {};
         var has = function(n) { return !!S[n] && target.isStateAffected(S[n]); };
         if (has(UP[rule.remove])) return { value: $.W.extraTurn, setup: true };
         var v = 0, setup = false;
-        if (has(rule.remove)) v += 10;
+        if (has(rule.remove)) v += $.W.halfTurn;
         if (has(rule.upgrade)) { v += $.W.upgrade; setup = true; }
         if (!has(rule.inflict) && !has(UP[rule.inflict])) v += $.W.inflict;
         return { value: v, setup: setup };

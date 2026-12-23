@@ -71,7 +71,7 @@ module.exports = {
             e.addParam(0, 2000 - e.mhp); e.setHp(e.mhp);   // 2000 HP
             const ownTurn = () => { e.onCtbTurnStart(); const skip = BattleManager.ctbShouldSkipTurn(e); e.onTurnEnd(); return skip; };
             e.addState(72); const hp0 = e.hp, ticks = [];
-            for (let i = 0, prev = hp0; i < 4; i++) { ownTurn(); ticks.push(prev - e.hp); prev = e.hp; }
+            for (let i = 0, prev = hp0; i < 5; i++) { ownTurn(); ticks.push(prev - e.hp); prev = e.hp; }
             out.smolder = ticks.join(',') + (e.isStateAffected(72) ? ' still' : ' gone');
             e.setHp(e.mhp); e.addState(73); out.enflamedSkips = [ownTurn(), ownTurn(), ownTurn()].join(',');
             e.clearStates(); e.addState(77); out.miredStrike = e.canUse($dataSkills[656]);
@@ -84,7 +84,7 @@ module.exports = {
             out.upgradeMsgs = e.result().addedStates.map(id => $dataStates[id].name).join(',') + ' / removed: ' + e.result().removedStates.map(id => $dataStates[id].name).join(',');
             return out;
         });
-        t.eq(r.smolder, '100,100,100,0 gone', 'Smoldering takes 5% on each of 3 own turns, then ends');
+        t.eq(r.smolder, '100,100,100,100,0 gone', 'Smoldering takes 5% on each of 4 own turns, then ends');
         t.eq(r.enflamedSkips, 'true,false,true', 'Enflamed loses every other turn');
         t.eq(r.miredStrike, false, "a Mired enemy can't Strike");
         t.between(r.taken[0], 1.10, 1.20, 'Wet: about +15% physical damage taken');

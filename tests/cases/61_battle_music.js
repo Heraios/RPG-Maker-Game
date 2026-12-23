@@ -155,6 +155,14 @@ module.exports = {
             M.talk.buffer.ready = true; M.talk.buffer.wait(); out.loaded = log.splice(0).join(', ');
             out.lash = SmokingIsle.Talk.lashOut.toString().indexOf('stopTalk') >= 0;
             M.dropTalk(); log.splice(0);
+            // an event changing the music mid-fight (Meneswa's second phase): the new track's Talk version is loaded;
+            // an event fading the music out takes a playing Talk version with it
+            const inBattle = $gameParty.inBattle; $gameParty.inBattle = () => true;
+            AM._currentBgm = { name: 'Boss_Meneswa', volume: 90, pitch: 100, pan: 0 }; M.prepareTalk(); M.startTalk(); log.splice(0);
+            AM.fadeOutBgm(2); out.fade = log.splice(0).join(', ') + ' ' + M.talk;
+            AM.playBgm({ name: 'Boss_Meneswa_Unmasked', volume: 90, pitch: 100, pan: 0 }); out.changed = log.filter(l => /^load/.test(l)).join(', ');
+            out.changedTalk = M.talk && M.talk.name;
+            $gameParty.inBattle = inBattle; M.dropTalk(); log.splice(0);
             AM.createBuffer = keep.create; AM._bgmBuffer = keep.buf; AM._currentBgm = keep.cur; AM.updateBufferParameters = keep.params;
             out.tracks = M.talkTracks.map(n => n + '_Talk');
             const areas = Object.keys(M.areas).map(k => M.areas[k]).filter((v, i, a) => a.indexOf(v) === i);
@@ -171,6 +179,9 @@ module.exports = {
         t.eq(r.waiting, 'load Miniboss_Lava_Tube_Country_Talk', 'a Talk version still loading waits...');
         t.eq(r.loaded, 'talk play 42.5, talk in 0.8, main out 0.8', '...and switches in as soon as it is ready');
         t.ok(r.lash, 'an enemy lashing out brings the full music back');
+        t.eq(r.fade, 'talk out 2, main out 2 null', "an event's Fadeout BGM fades the Talk version out too");
+        t.eq(r.changed, 'load Boss_Meneswa_Unmasked, load Boss_Meneswa_Unmasked_Talk', "an event's Play BGM mid-fight loads the new track's Talk version");
+        t.eq(r.changedTalk, 'Boss_Meneswa_Unmasked_Talk', '...ready for the next talk');
         t.eq(r.noTalk, '', 'every area battle theme and its miniboss version has a Talk version');
         t.eq(r.bossNoTalk, '', 'every boss theme (and the Seafarers\' battle theme) has a Talk version');
         const bgmDir = path.join(__dirname, '..', '..', 'Smoking Isle', 'audio', 'bgm');

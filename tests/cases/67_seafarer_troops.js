@@ -1,6 +1,6 @@
 // Seafarer troops (80-97): every one sets up; Seafarer fights play Battle_Seafarers and the bosses their
 // own music; every troop with a Priest hides a soldier to call; Meneswa changes at half Health and
-// surrenders at the end (switch 10), in a real battle.
+// surrenders at the end (switch 10), in a real battle; her second phase has its own music.
 
 module.exports = {
     'Seafarer troops set up, with the right music and a soldier for every Priest': async (h, t) => {
@@ -47,6 +47,11 @@ module.exports = {
             const step = (n) => { for (let i = 0; i < n && BattleManager._phase !== 'battleEnd'; i++) { $gameMessage.clear();
                 if (BattleManager._phase === 'input' && BattleManager.actor()) { const a = BattleManager.actor(); a.inputtingAction().setGuard(); BattleManager.selectNextCommand(); continue; }
                 BattleManager.update(); } };
+            const audio = [], AM = AudioManager, keepA = { fo: AM.fadeOutBgm, bgs: AM.playBgs, fobgs: AM.fadeOutBgs, bgm: AM.playBgm };
+            AM.fadeOutBgm = function(d) { audio.push('fade music ' + d); return keepA.fo.apply(this, arguments); };
+            AM.playBgs = function(x) { audio.push('sound ' + x.name); return keepA.bgs.apply(this, arguments); };
+            AM.fadeOutBgs = function(d) { audio.push('fade sound ' + d); return keepA.fobgs.apply(this, arguments); };
+            AM.playBgm = function(x) { audio.push('music ' + x.name); return keepA.bgm.apply(this, arguments); };
             let ended = null; const endBattle = BattleManager.endBattle; BattleManager.endBattle = function(result) { ended = result; return endBattle.call(this, result); };
             for (let i = 0; i < 200 && !(BattleManager._phase === 'input' && $gameTroop.turnCount() >= 1); i++) step(1);
             out.immortal = men().isStateAffected(4);
@@ -55,6 +60,8 @@ module.exports = {
             for (let i = 0; i < 400 && men().enemyId() !== phase2; i++) step(1);
             out.phase2 = men().enemyId() === phase2 && men().hp === men().mhp && men().isStateAffected(4);
             out.switchEarly = $gameSwitches.value(10);
+            out.audio = audio.filter(a => !/^music Boss_Meneswa$/.test(a)).join(', ');
+            Object.assign(AM, { fadeOutBgm: keepA.fo, playBgs: keepA.bgs, fadeOutBgs: keepA.fobgs, playBgm: keepA.bgm });
             men().setHp(0);
             for (let i = 0; i < 60 && ended === null; i++) step(20);
             out.ended = ended; out.surrendered = $gameSwitches.value(10);
@@ -64,6 +71,7 @@ module.exports = {
         t.ok(r.immortal, "Meneswa can't simply die");
         t.ok(r.aliveAtZero, 'at 0 Health in phase 1 she is still standing');
         t.ok(r.phase2, 'she becomes phase 2 at full Health, still Immortal');
+        t.eq(r.audio, 'fade music 2, sound Embers, fade sound 1, music Boss_Meneswa_Unmasked', 'as she changes: her music fades to near-silence (embers), then her second phase theme bursts in');
         t.eq(r.switchEarly, false, "the surrender switch isn't set by the change");
         t.eq(r.ended, 1, 'at the end she yields: the battle is broken off');
         t.eq(r.surrendered, true, 'switch 10 records her surrender');
