@@ -75,10 +75,10 @@ module.exports = {
             $gameParty._actors = [4, 1]; const lasaLeads = $gamePlayer.isMapPassable(x0, y0, 8);
             delete map.regionId;
             out.crossing = [ghostIn, ghostOn, livingIn, lasaLeads].join('/');
-            // the Status profile wraps inside the window
+            // every Status profile fits the window: Lasa's on one line, the longest wraps
             const w = new Window_Status(); w.setActor(lasa);
-            const lines = SmokingIsle.Screen.wrap(w, lasa.profile(), w.contentsWidth() - 6);
-            out.wrap = lines.length + '/' + lines.every(l => w.textWidth(l) <= w.contentsWidth() - 6);
+            const wraps = $dataActors.filter(a => a && a.profile).map(a => SmokingIsle.Screen.wrap(w, a.profile, w.contentsWidth() - 6));
+            out.wrap = Math.max(...wraps.map(l => l.length)) + '/' + wraps.every(ls => ls.every(l => w.textWidth(l) <= w.contentsWidth() - 6));
             return out;
         });
         const turn = await h.eval(() => {
@@ -96,7 +96,7 @@ module.exports = {
         t.eq(r.menu, '2:19,2:20', 'Pura and Tikea are used from the menu (common events 19, 20)');
         t.eq(r.garoBoth, '0:true', 'Garo works in battle and from the menu (common event 21)');
         t.eq(r.crossing, 'true/true/false/false', 'Region 10: only the Ghost (leading) crosses; the living, and Lasa leading, can\'t');
-        t.ok(/^[2-4]\/true$/.test(r.wrap), 'the Status profile wraps inside the window: ' + r.wrap);
+        t.ok(/^[2-4]\/true$/.test(r.wrap), 'every Status profile wraps inside the window: ' + r.wrap);
         t.ok(turn, 'Lasa turns to the Ghost after dropping in');
     }
 };

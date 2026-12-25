@@ -45,6 +45,9 @@
  *                                      a tier-1 one (a half turn) some
  *    + heals, buffs, cures             only what they'd actually do
  *    + situation                       combos, preferences, grudges (below)
+ *    A talk skill with <Talk Min Mood> (Offer Passage) comes first as soon as the
+ *    mood allows it, once a battle; then it's scored by its rating. Other talk
+ *    skills (Demand Surrender) are only used when nothing else is allowed.
  * 3. It picks by tier: 0 today's dice (minus wasted moves), 1 from its best
  *    half, 2 usually the best, 3 almost always the best.
  *
@@ -295,6 +298,9 @@ SmokingIsle.Tactics = SmokingIsle.Tactics || {};
     //-------------------------------------------------------------------------
 
     $.isTalkSkill = function(skill) { return BT().isEnemyTalkSkill ? BT().isEnemyTalkSkill(skill) : false; };
+    // An offer the party has talked its way to (Offer Passage: <Talk Min Mood>). Other talk skills
+    // (Demand Surrender) are a last resort, for when nothing else is allowed.
+    $.isMoodOffer = function(skill) { return $.isTalkSkill(skill) && skill.siMinMood > 0; };
     $.isCallForHelp = function(skill) { return BT().isCallForHelp ? BT().isCallForHelp(skill) : false; };
 
     // Scores one action against one target (or a whole group). Returns {score, setup}.
@@ -303,6 +309,7 @@ SmokingIsle.Tactics = SmokingIsle.Tactics || {};
         action.setEnemyAction(data);
         var style = $.style(enemy), score = data.rating * $.W.rating, setup = false;
         if ($.isCallForHelp(skill)) return { score: 1e6, setup: true };
+        if ($.isMoodOffer(skill)) return { score: $gameTroop._siOfferMade ? score : 1e6, setup: false };
         if ($.isTalkSkill(skill)) return { score: -1e6, setup: false };
         var opponents = enemy.opponentsUnit().aliveMembers();
         var friendly = action.isForFriend();
@@ -469,6 +476,13 @@ SmokingIsle.Tactics = SmokingIsle.Tactics || {};
     // Choosing actions
     //-------------------------------------------------------------------------
 
+    // A mood offer comes first until it's been made once in the battle; after "Stay" it's an ordinary move.
+    var _Game_Enemy_useItem = Game_Enemy.prototype.useItem;
+    Game_Enemy.prototype.useItem = function(item) {
+        _Game_Enemy_useItem.call(this, item);
+        if (DataManager.isSkill(item) && $.isMoodOffer(item)) $gameTroop._siOfferMade = true;
+    };
+
     var _Game_Enemy_selectAllActions = Game_Enemy.prototype.selectAllActions;
     Game_Enemy.prototype.selectAllActions = function(actionList) {
         if (!$.enabled || !$gameParty.inBattle()) return _Game_Enemy_selectAllActions.call(this, actionList);
@@ -547,6 +561,7 @@ SmokingIsle.Tactics = SmokingIsle.Tactics || {};
         _Game_Troop_setup.call(this, troopId);
         this._siHurtBy = {}; this._siLastTarget = null;
         this.members().forEach(function(e) { e._siWasSeen = !e.isHidden(); });
+        this._siOfferMade = false;
         $gameParty.members().forEach(function(a) { a._siMarks = {}; });
     };
 

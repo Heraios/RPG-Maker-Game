@@ -152,6 +152,26 @@ module.exports = {
         t.eq(r.tiers, '0,1,2,2', 'default tiers: prey 0, animals 1, spirits and soldiers 2');
     },
 
+    'offers: a Wary Boar-Man offers passage first, once; soldiers demand surrender last': async (h, t) => {
+        await h.battle();
+        const r = await h.eval(() => {
+            const picks = (e, n) => { let k = 0; for (let i = 0; i < n; i++) { e.makeActions(); const s = e.action(0).item(); if (s && /Offer Passage|Demand Surrender/.test(s.name)) k++; } return k; };
+            const out = {}, boar = $gameTroop.members()[0];
+            boar._siMood = 20; out.hostile = picks(boar, 40);
+            boar._siMood = 50; out.wary = picks(boar, 40);
+            boar.useItem($dataSkills[657]); out.after = picks(boar, 200);
+            $gameTroop.setup(13); $gameTroop.members()[0]._siMood = 80; out.next = picks($gameTroop.members()[0], 40);
+            $gameParty._actors = [5, 7, 8];
+            const marine = new Game_Enemy(13, 0, 0); $gameTroop._enemies = [marine]; out.marine = picks(marine, 100);
+            return out;
+        });
+        t.eq(r.hostile, 0, 'Hostile: no offer');
+        t.eq(r.wary, 40, 'Wary: the offer comes first');
+        t.ok(r.after < 200, 'after one offer it does other things too (' + r.after + ' of 200)');
+        t.eq(r.next, 40, 'the next battle: it offers again');
+        t.eq(r.marine, 0, 'a Marine facing adults fights on');
+    },
+
     'enemy tactics in a real battle: no errors, and the battle ends': async (h, t) => {
         const names = ['Cranes (one false)', 'Marsh: Heron, Marsh Frogs*2', 'Seafarers: Priest, Marines*2 (+Marine)', 'Bats*6',
             'Spider Crab, Shore Crabs*2 (+2)', "Officer's Guard: Officer, Axemen*2, Priest (+Axeman)"];

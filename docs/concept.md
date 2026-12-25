@@ -2811,7 +2811,7 @@ score = rating                          the database rating, as a base
 | Elements | `<Source>` against the cycle: **clearing a tier-2 state (the extra turn) scores very high**; clearing a tier-1 state (a half turn) some; upgrading a state (Wet → Sodden) high; just inflicting a base state a little |
 | Heal | The Health it would actually restore (nothing on an unhurt ally) |
 | Buff / debuff | Worth more on an ally about to act and hit hard, or on the party member who hurts the enemy most |
-| Talk skills | Demand Surrender, Call for Help: as their own rules say (they already win when valid) |
+| Talk skills | Call for Help wins when valid. Offer Passage wins as soon as the enemy is Wary, once a battle (after "Stay" it's an ordinary move). Demand Surrender only when nothing else is allowed |
 
 **3. Choosing, by tier**
 
