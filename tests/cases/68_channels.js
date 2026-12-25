@@ -29,6 +29,25 @@ module.exports = {
         t.eq(r.unreachable, '', 'every lesson and gathering spot can be reached (' + r.n + ')');
     },
 
+    'the gusty saddle: the wind lesson starts as you walk in, once, and lets you through': async (h, t) => {
+        await start(h, 34, 13);
+        await h.eval(() => { $gamePlayer.refresh(); $gameMap.events().filter(e => /Wanderer/.test(e.event().name)).forEach(e => e.erase()); });
+        const walk = async (key, y) => {
+            await h.page.keyboard.down(key);
+            await h.page.waitForFunction(y => $gamePlayer.y === y || $gameMessage.isBusy(), y, { timeout: 8000 }).catch(() => {});
+            await h.page.keyboard.up(key);
+            return h.eval(() => ({ y: $gamePlayer.y, busy: $gameMessage.isBusy() }));
+        };
+        const first = await walk('ArrowUp', 9);
+        t.eq(first.y + '/' + first.busy, '11/true', 'the lesson starts in the gap, without pressing OK');
+        await h.pumpMessages(80);
+        t.ok(await h.eval(() => SmokingIsle.Journal.knowsWord('wind') && $gameActors.actor(1).isLearnedSkill(571)), 'wind, and Cutting Touch');
+        const on = await walk('ArrowUp', 8);
+        t.eq(on.y + '/' + on.busy, '8/false', 'then on north');
+        const back = await walk('ArrowDown', 13);
+        t.ok(back.y >= 13 && !back.busy, 'and back through: it doesn\'t start again');
+    },
+
     'the channels: five lessons; four teach the Ghost a touch': async (h, t) => {
         await start(h, 20, 43);
         for (const name of ['The Spring', 'The Dead Tree', 'Ravens in the Dead Tree', 'The Gusty Saddle', 'The Singing Wires']) {

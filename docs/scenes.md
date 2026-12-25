@@ -181,8 +181,8 @@ after the cave; near the top the lament (Grief) drifts in.
 
 The tube taught things of death and stone; the open air teaches the living world. Lessons work as in First
 Words (Lasa names it, the Ghost tries it: carefully / wrong / wailed, raising Sweet / Funny / Unhinged; the
-object's line gains the word; "New word: ..."), but Lasa speaks in ordinary windows now. **Three words are
-scripted** (sky, sun, home); **the rest are optional finds**, a reason to wander the kipuka, never a gate.
+object's line gains the word; "New word: ..."), but Lasa speaks in ordinary windows now. **Four words are
+scripted** (sky, sun, wind, home); **the rest are optional finds**, a reason to wander the kipuka, never a gate.
 Lasa cheers now and then, not on a count.
 
 ### 1. Out of the sky-hole (scripted) — built on map 1 (autorun, once)
@@ -218,7 +218,7 @@ it, at a goat's distance, all the way to town.)*
 | A dead tree | **tree** | A tree. A dead one. Everything here is a bit dead. Except us! ...Except me. | "Three." / One tree. | ...a hand, reaching up. Dry. | ...tree. Dead. |
 | The ravens | **bird** | Birds! *They* can see you. Birds see everything. | "Bud." / They're looking at you funny. | ...black. They look at you. | ...birds. Watching. |
 | The crack (the ghost-only crossing) | **float** | That's a crack. You go over it. *Float!* That's what you do. | "Flood." / Wet ghost. | ...a gap. Warm air under it. | ...float. |
-| A gusty spot | **wind** | Wind! You can't see it either. You're the same! | "Wine." / Yeray would like you. | ...something pushes. Nothing's there. | ...wind. Like you. |
+| A gusty spot (starts by itself: it fills the only way north on map 3) | **wind** | Wind! You can't see it either. You're the same! | "Wine." / Yeray would like you. | ...something pushes. Nothing's there. | ...wind. Like you. |
 | The singing wires | **sing** | The wires sing! People talk through them. Far away. | "Sting." / They don't sting. Mostly. | ...a hum. In the poles. | ...singing wires. |
 | The road | **road** | A road. People walk on it to go places. | "Rude." / Roads are very polite. | ...flat. Worn. | ...road. |
 | Smoke above the town | **smoke** | Smoke! Fires. Cooking. People! | "Smock." / Close. | ...grey. Rising. | ...smoke. People. |
